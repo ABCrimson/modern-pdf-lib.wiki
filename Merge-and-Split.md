@@ -1,6 +1,6 @@
 # Merge and Split
 
-**modern-pdf-lib v0.12.1** — Combining, dividing, and rearranging PDF documents.
+**modern-pdf-lib v0.13.0** — Combining, dividing, and rearranging PDF documents.
 
 ---
 

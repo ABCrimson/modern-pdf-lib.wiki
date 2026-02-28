@@ -1,6 +1,6 @@
 # PDF/A Compliance
 
-**modern-pdf-lib v0.12.1** — Archival-grade PDF generation conforming to ISO 19005.
+**modern-pdf-lib v0.13.0** — Archival-grade PDF generation conforming to ISO 19005.
 
 ---
 

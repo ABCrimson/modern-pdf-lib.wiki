@@ -1,6 +1,6 @@
 # Security
 
-**modern-pdf-lib v0.12.1**
+**modern-pdf-lib v0.13.0**
 
 `modern-pdf-lib` provides three distinct security features: encryption of PDF
 content, digital signatures using PKCS#7, and content redaction. All

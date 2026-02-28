@@ -1,6 +1,6 @@
 # Architecture
 
-**modern-pdf-lib v0.12.1** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
+**modern-pdf-lib v0.13.0** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
 
 ---
 
@@ -150,7 +150,7 @@ src/
 │   ├── viewerPreferences.ts   ViewerPreferences type + dict builder
 │   └── pdfViewerPreferences.ts  PdfViewerPreferences — 14 getter/setter pairs
 │
-├── wasm/                      Rust crate sources (4 modules)
+├── wasm/                      Rust crate sources (5 modules)
 │   └── loader.ts              Universal WASM loader — all runtimes
 │
 ├── runtime/                   Runtime detection and adapters
@@ -396,9 +396,9 @@ const items = extractText(page, { sortByPosition: true });
 
 ## WASM Architecture
 
-All four WASM modules are **strictly optional**. Every code path has a pure-JavaScript fallback that is selected automatically when the WASM module has not been loaded. WASM is never imported at the top level — it is always lazy-loaded on first use.
+All five WASM modules are **strictly optional**. Every code path has a pure-JavaScript fallback that is selected automatically when the WASM module has not been loaded. WASM is never imported at the top level — it is always lazy-loaded on first use.
 
-### The four modules
+### The five modules
 
 | Module name | Rust crate | Replaces | Speedup |
 |---|---|---|---|

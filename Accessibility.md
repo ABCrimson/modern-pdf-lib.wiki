@@ -1,6 +1,6 @@
 # Accessibility
 
-**modern-pdf-lib v0.12.1** — Tagged PDF, structure trees, and PDF/UA compliance.
+**modern-pdf-lib v0.13.0** — Tagged PDF, structure trees, and PDF/UA compliance.
 
 ---
 

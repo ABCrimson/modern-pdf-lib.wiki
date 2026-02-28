@@ -1,6 +1,6 @@
 # Annotations
 
-**modern-pdf-lib v0.12.1** — 16 annotation types with auto-generated appearances.
+**modern-pdf-lib v0.13.0** — 16 annotation types with auto-generated appearances.
 
 ---
 

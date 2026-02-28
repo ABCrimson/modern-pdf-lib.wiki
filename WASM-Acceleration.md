@@ -1,6 +1,6 @@
 # WASM Acceleration
 
-**modern-pdf-lib v0.12.1**
+**modern-pdf-lib v0.13.0**
 
 All heavy computation in `modern-pdf-lib` has a pure-JavaScript fallback that
 produces **bit-identical output** to the WASM path. WASM acceleration is
@@ -18,7 +18,7 @@ performance.
 | `ttf` | `ttf-parser` | Font metric extraction (cmap, hmtx, head, hhea) | ~3× |
 | `shaping` | `rustybuzz` | Full OpenType text shaping (ligatures, RTL, mark positioning) | ~10× |
 
-All four modules are compiled with `wasm-pack` and expose their exports via
+All five modules are compiled with `wasm-pack` and expose their exports via
 `wasm-bindgen`. The generated `.wasm` binaries are found at:
 
 ```
@@ -113,8 +113,9 @@ that are decoded in `src/assets/font/textShaper.ts`:
 | `y_offsets` | `i32[]` | Vertical pen offset |
 | `clusters` | `u32[]` | Source string byte index for each glyph |
 
-Activated by calling `initShapingWasm()` from `src/assets/font/textShaper.ts`,
-or via the higher-level `initWasm({ shaping: true })` (see below).
+Activated by calling `initShapingWasm()` from `src/assets/font/textShaper.ts`.
+
+
 
 ---
 
@@ -123,15 +124,13 @@ or via the higher-level `initWasm({ shaping: true })` (see below).
 ```ts
 import { initWasm } from 'modern-pdf-lib';
 
-// Load all four WASM modules
+// Load all five WASM modules
 await initWasm({
   deflate: true,
   png:     true,
   fonts:   true,
 });
 
-// Load only the shaping module (for complex scripts)
-await initWasm({ shaping: true });
 ```
 
 `initWasm()` is idempotent — subsequent calls after the first successful
@@ -201,7 +200,7 @@ Requirements: Rust (stable toolchain), `wasm-pack`.
 # Install wasm-pack
 cargo install wasm-pack
 
-# Build all four modules
+# Build all five modules
 npm run build:wasm
 
 # Build a single module

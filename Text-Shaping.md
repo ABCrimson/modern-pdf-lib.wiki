@@ -1,6 +1,6 @@
 # Text Shaping
 
-**modern-pdf-lib v0.12.1**
+**modern-pdf-lib v0.13.0**
 
 Text shaping is the process of converting a Unicode string into a sequence of
 positioned glyphs ready for rendering. For simple scripts a naïve one-codepoint
@@ -144,9 +144,9 @@ await initShapingWasm(myWasmBytes);
 Via the top-level `initWasm()`:
 
 ```ts
-import { initWasm } from 'modern-pdf-lib';
+import { initShapingWasm } from 'modern-pdf-lib';
 
-await initWasm({ shaping: true });
+await initShapingWasm();
 ```
 
 ### Manual shaping
