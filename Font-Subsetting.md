@@ -1,6 +1,6 @@
 # Font Subsetting
 
-**modern-pdf-lib v0.13.0** — added in v0.12.0
+**modern-pdf-lib v0.14.0** — added in v0.12.0
 
 Font subsetting is the process of stripping all glyph outlines that are not
 actually used in a document from the embedded font program. For a large CJK

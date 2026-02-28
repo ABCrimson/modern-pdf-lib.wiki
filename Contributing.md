@@ -6,7 +6,7 @@ Thank you for your interest in contributing to **modern-pdf-lib**. This guide co
 
 ## Development Setup
 
-**Prerequisites:** Node.js 20+, npm 10+. Rust and `wasm-pack` are only required if you intend to work on the WASM modules.
+**Prerequisites:** Node.js >=25.7, npm 10+. Rust and `wasm-pack` are only required if you intend to work on the WASM modules.
 
 ```sh
 git clone https://github.com/ABCrimson/modern-pdf-lib.git
@@ -61,13 +61,15 @@ npx vitest run tests/unit/core/pdfDocument.test.ts
 
 ### Rust WASM Unit Tests
 
-There are **42 Rust unit tests** covering the four WASM modules:
+There are **157 Rust unit tests** covering the five WASM modules:
 
 | Module | Location | Tests |
 |---|---|---|
-| TTF font subsetting | `src/wasm/font-subset/` | 10 |
-| PNG image encoding | `src/wasm/png-encode/` | 8 |
-| Text shaping | `src/wasm/text-shaper/` | 9 |
+| TTF font subsetting | `src/wasm/ttf/` | 32 |
+| PNG image encoding | `src/wasm/png/` | 30 |
+| Text shaping | `src/wasm/shaping/` | 31 |
+| libdeflate | `src/wasm/libdeflate/` | 27 |
+| JBIG2 | `src/wasm/jbig2/` | 37 |
 
 To run Rust tests, `cd` into each module directory and run:
 
@@ -146,9 +148,9 @@ For a detailed walkthrough of the module structure, parsing pipeline, rendering 
 
 When filing a bug, please include:
 
-- The version of modern-pdf-lib (`v0.13.0` or the commit SHA).
+- The version of modern-pdf-lib (`v0.14.0` or the commit SHA).
 - A minimal reproducible script or PDF file.
-- The runtime and version (e.g. Node 22.4.0, Chrome 132, Cloudflare Workers).
+- The runtime and version (e.g. Node 25.7.0, Chrome 132, Cloudflare Workers).
 - The full error message and stack trace if applicable.
 
 Feature requests are welcome as GitHub Discussions before a formal issue or PR is opened, so the design can be validated early.

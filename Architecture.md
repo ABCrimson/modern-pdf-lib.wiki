@@ -1,6 +1,6 @@
 # Architecture
 
-**modern-pdf-lib v0.13.0** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
+**modern-pdf-lib v0.14.0** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
 
 ---
 
@@ -123,7 +123,7 @@ src/
 │   │   ├── fontMetrics.ts     Parse cmap, hmtx, head, hhea, OS/2 tables
 │   │   ├── fontEmbed.ts       TTF/OTF → Type0 CIDFont embedding pipeline
 │   │   ├── fontSubset.ts      Glyph subset + ToUnicode CMap builder
-│   │   ├── fontShaper.ts      Kerning / ligature shaping (JS + WASM)
+│   │   ├── textShaper.ts      Kerning / ligature shaping (JS + WASM)
 │   │   ├── cffEmbed.ts        CFF (OTF) table extraction
 │   │   ├── otfDetect.ts       isOpenTypeCFF / isTrueType detection
 │   │   └── standardFonts.ts   Standard 14 font metrics + AFM data
@@ -406,6 +406,7 @@ All five WASM modules are **strictly optional**. Every code path has a pure-Java
 | `png` | `src/wasm/png/` | pure-JS PNG decode | 2–4x on large images |
 | `ttf` | `src/wasm/ttf/` | JS font metric extraction | 2–3x on font parse |
 | `shaping` | `src/wasm/shaping/` | JS kerning/ligature engine | varies |
+| `jbig2` | `src/wasm/jbig2/` | JBIG2 bilevel image decoding | ~3x (29 KB binary) |
 
 ### Fallback chain (deflate example)
 
@@ -531,11 +532,12 @@ ESM consumers (`import`) get `.mjs` with full static analysis and tree-shaking. 
 ```
 scripts/build-wasm.sh
     │
-    └─ wasm-pack build --target bundler  (for each of 4 crates)
+    └─ wasm-pack build --target web --release  (for each of 5 crates)
          ├─ src/wasm/deflate/  → dist/wasm/modern_pdf_deflate_bg.wasm
          ├─ src/wasm/png/      → dist/wasm/modern_pdf_png_bg.wasm
          ├─ src/wasm/ttf/      → dist/wasm/modern_pdf_ttf_bg.wasm
-         └─ src/wasm/shaping/  → dist/wasm/modern_pdf_shaping_bg.wasm
+         ├─ src/wasm/shaping/  → dist/wasm/modern_pdf_shaping_bg.wasm
+         └─ src/wasm/jbig2/    → dist/wasm/modern_pdf_jbig2_bg.wasm
 ```
 
 WASM files are shipped separately from the JS bundle (`"./wasm/*"` export). This ensures the 0 WASM overhead for consumers who never call `configureWasmLoader`.
@@ -543,7 +545,7 @@ WASM files are shipped separately from the JS bundle (`"./wasm/*"` export). This
 ### Test infrastructure
 
 ```
-vitest 4.1           Unit + integration tests  (1,952 tests, 90 suites)
+vitest 4.1           Unit + integration tests  (2,199 tests, 100 suites)
 playwright 1.59      End-to-end browser tests  (tests/e2e/)
 miniflare 4          Cloudflare Workers tests  (tests/integration/workers/)
 ```

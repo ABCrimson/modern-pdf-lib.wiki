@@ -1,6 +1,6 @@
 # Accessibility
 
-**modern-pdf-lib v0.13.0** — Tagged PDF, structure trees, and PDF/UA compliance.
+**modern-pdf-lib v0.14.0** — Tagged PDF, structure trees, and PDF/UA compliance.
 
 ---
 
@@ -24,11 +24,11 @@ import {
   checkAccessibility,
   isAccessible,
   summarizeIssues,
-} from 'modern-pdf-lib/accessibility';
+} from 'modern-pdf-lib';
 import {
   PdfStructureTree,
   PdfStructureElement,
-} from 'modern-pdf-lib/accessibility';
+} from 'modern-pdf-lib';
 import {
   beginMarkedContentSequence,
   endMarkedContent,
@@ -36,7 +36,7 @@ import {
   endArtifact,
   wrapInMarkedContent,
   createMarkedContentScope,
-} from 'modern-pdf-lib/accessibility';
+} from 'modern-pdf-lib';
 ```
 
 ---
@@ -176,7 +176,7 @@ page.drawText('Page 1', { x: 250, y: 20, size: 10 });
 page.pushOperators(endArtifact());
 
 // Typed artifact with subtype
-import { beginArtifactWithType } from 'modern-pdf-lib/accessibility';
+import { beginArtifactWithType } from 'modern-pdf-lib';
 page.pushOperators(beginArtifactWithType('Pagination', 'Footer'));
 page.drawText('Confidential', { x: 72, y: 20, size: 8 });
 page.pushOperators(endArtifact());
@@ -205,7 +205,7 @@ import {
   endMarkedContent,
   beginArtifact,
   endArtifact,
-} from 'modern-pdf-lib/accessibility';
+} from 'modern-pdf-lib';
 
 const doc = createPdf();
 doc.setTitle('Accessible Report');
@@ -254,7 +254,7 @@ const pdfBytes = await doc.save();
 Runs a suite of PDF/UA (ISO 14289-1) checks against a `PdfDocument`.
 
 ```ts
-import { checkAccessibility, summarizeIssues, isAccessible } from 'modern-pdf-lib/accessibility';
+import { checkAccessibility, summarizeIssues, isAccessible } from 'modern-pdf-lib';
 
 const issues = checkAccessibility(doc);
 

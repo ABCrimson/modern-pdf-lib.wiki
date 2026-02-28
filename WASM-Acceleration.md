@@ -1,6 +1,6 @@
 # WASM Acceleration
 
-**modern-pdf-lib v0.13.0**
+**modern-pdf-lib v0.14.0**
 
 All heavy computation in `modern-pdf-lib` has a pure-JavaScript fallback that
 produces **bit-identical output** to the WASM path. WASM acceleration is
@@ -17,6 +17,7 @@ performance.
 | `png` | `png` (image crate) | PNG image decoding (filter reconstruction + deinterlace) | ~5× |
 | `ttf` | `ttf-parser` | Font metric extraction (cmap, hmtx, head, hhea) | ~3× |
 | `shaping` | `rustybuzz` | Full OpenType text shaping (ligatures, RTL, mark positioning) | ~10× |
+| `jbig2` | `jbig2-rs` | JBIG2 bilevel image decoding | ~3× |
 
 All five modules are compiled with `wasm-pack` and expose their exports via
 `wasm-bindgen`. The generated `.wasm` binaries are found at:
@@ -26,6 +27,7 @@ src/wasm/libdeflate/pkg/modern_pdf_deflate_bg.wasm
 src/wasm/png/pkg/modern_pdf_png_bg.wasm
 src/wasm/ttf/pkg/modern_pdf_ttf_bg.wasm
 src/wasm/shaping/pkg/modern_pdf_shaping_bg.wasm
+src/wasm/jbig2/pkg/modern_pdf_jbig2_bg.wasm
 ```
 
 ---
@@ -183,7 +185,7 @@ configureWasmLoader({
 
 | Runtime | Auto-load | `fetch()` | Filesystem |
 |---|---|---|---|
-| Node.js 18+ | `fs/promises` | Yes | Yes |
+| Node.js >=25.7 | `fs/promises` | Yes | Yes |
 | Bun | `fetch()` | Yes | Yes |
 | Deno | `fetch()` | Yes | Yes |
 | Browser | `fetch()` | Yes | No |

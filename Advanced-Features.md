@@ -1,6 +1,6 @@
 # Advanced Features
 
-**modern-pdf-lib v0.13.0** — Layers, outlines, watermarks, linearization, file attachments, text extraction, incremental saves, and low-level PDF operators.
+**modern-pdf-lib v0.14.0** — Layers, outlines, watermarks, linearization, file attachments, text extraction, incremental saves, and low-level PDF operators.
 
 ---
 
@@ -16,7 +16,7 @@ import {
   PdfLayer,
   beginLayerContent,
   endLayerContent,
-} from 'modern-pdf-lib/layers';
+} from 'modern-pdf-lib';
 ```
 
 ### PdfLayerManager
@@ -59,7 +59,7 @@ layer.getRef();             // PdfRef | undefined (after serialization)
 ### Drawing Layer Content
 
 ```ts
-import { beginLayerContent, endLayerContent } from 'modern-pdf-lib/layers';
+import { beginLayerContent, endLayerContent } from 'modern-pdf-lib';
 
 const textLayer = layers.addLayer('Text Content');
 
@@ -91,12 +91,12 @@ The PDF outline (bookmarks panel) provides hierarchical document navigation. Eac
 import {
   PdfOutlineTree,
   PdfOutlineItem,
-} from 'modern-pdf-lib/outline';
+} from 'modern-pdf-lib';
 
 import type {
   OutlineDestination,
   OutlineItemOptions,
-} from 'modern-pdf-lib/outline';
+} from 'modern-pdf-lib';
 ```
 
 ### Building an Outline
@@ -187,9 +187,9 @@ Add semi-transparent text watermarks to pages using the standard Helvetica font 
 import {
   addWatermark,
   addWatermarkToPage,
-} from 'modern-pdf-lib/watermark';
+} from 'modern-pdf-lib';
 
-import type { WatermarkOptions } from 'modern-pdf-lib/watermark';
+import type { WatermarkOptions } from 'modern-pdf-lib';
 ```
 
 ### addWatermark — All Pages
@@ -319,9 +319,9 @@ Extract text content from parsed content streams, with optional position trackin
 import {
   extractText,
   extractTextWithPositions,
-} from 'modern-pdf-lib/parser';
+} from 'modern-pdf-lib';
 
-import type { TextItem } from 'modern-pdf-lib/parser';
+import type { TextItem } from 'modern-pdf-lib';
 ```
 
 ### Plain Text Extraction
@@ -467,15 +467,15 @@ import {
   setStrokingColorSpace,// CS
   paintXObject,         // Do
   // ... and 40+ more
-} from 'modern-pdf-lib/operators';
+} from 'modern-pdf-lib';
 
-import { PDFOperator } from 'modern-pdf-lib/operators';
+import { PDFOperator } from 'modern-pdf-lib';
 ```
 
 ### Custom Operator Example
 
 ```ts
-import { PDFOperator } from 'modern-pdf-lib/operators';
+import { PDFOperator } from 'modern-pdf-lib';
 
 class SetHalftone extends PDFOperator {
   constructor(private readonly halftoneRef: PdfRef) {
@@ -495,7 +495,7 @@ import {
   popGraphicsState,
   moveTo, lineTo, closePath, stroke,
   setLineWidth, setStrokingColor,
-} from 'modern-pdf-lib/operators';
+} from 'modern-pdf-lib';
 
 page.pushOperators([
   pushGraphicsState(),

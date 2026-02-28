@@ -1,6 +1,6 @@
 # Merge and Split
 
-**modern-pdf-lib v0.13.0** — Combining, dividing, and rearranging PDF documents.
+**modern-pdf-lib v0.14.0** — Combining, dividing, and rearranging PDF documents.
 
 ---
 
@@ -21,7 +21,7 @@ All page-copy operations perform a deep clone of every referenced resource (font
 
 ```ts
 import {
-  PdfDocument,
+  loadPdf,
   mergePdfs,
   splitPdf,
   copyPages,
@@ -39,9 +39,9 @@ import type { PageRange } from 'modern-pdf-lib';
 Combines an array of `PdfDocument` objects into a single new document. Pages are appended in the order the source documents appear in the array. Metadata (title, author, subject, keywords, creator) is copied from the first document.
 
 ```ts
-const doc1 = await PdfDocument.load(bytes1);
-const doc2 = await PdfDocument.load(bytes2);
-const doc3 = await PdfDocument.load(bytes3);
+const doc1 = await loadPdf(bytes1);
+const doc2 = await loadPdf(bytes2);
+const doc3 = await loadPdf(bytes3);
 
 const merged = await mergePdfs([doc1, doc2, doc3]);
 const mergedBytes = await merged.save();
@@ -67,7 +67,7 @@ async function mergePdfs(documents: PdfDocument[]): Promise<PdfDocument>
 Extracts page ranges from a single source document into separate `PdfDocument` objects. Each range is a `[start, end]` tuple where both indices are zero-based and **inclusive**.
 
 ```ts
-const doc = await PdfDocument.load(bigPdfBytes);
+const doc = await loadPdf(bigPdfBytes);
 
 // Split into two parts: pages 0-4 and pages 5-9
 const [part1, part2] = await splitPdf(doc, [
@@ -114,8 +114,8 @@ Copies specific pages from a source document into an existing target document. T
 ```ts
 import { copyPages } from 'modern-pdf-lib';
 
-const source = await PdfDocument.load(sourceBytes);
-const target = await PdfDocument.load(targetBytes);
+const source = await loadPdf(sourceBytes);
+const target = await loadPdf(targetBytes);
 
 // Copy pages 0, 2, and 4 from source into target
 const copiedPages = copyPages(source, target, [0, 2, 4]);
@@ -138,7 +138,7 @@ function copyPages(
 Equivalent instance-method form on `PdfDocument`:
 
 ```ts
-const source = await PdfDocument.load(sourceBytes);
+const source = await loadPdf(sourceBytes);
 const target = createPdf();
 
 const newPages = target.copyPages(source, [0, 1, 2]);
@@ -224,11 +224,11 @@ const allPages = doc.getPages();       // PdfPage[]
 
 ```ts
 import { readFile, writeFile } from 'node:fs/promises';
-import { PdfDocument, mergePdfs } from 'modern-pdf-lib';
+import { loadPdf, mergePdfs } from 'modern-pdf-lib';
 
 async function mergePdfFiles(paths: string[], outPath: string) {
   const docs = await Promise.all(
-    paths.map(p => readFile(p).then(b => PdfDocument.load(b))),
+    paths.map(p => readFile(p).then(b => loadPdf(b))),
   );
   const merged = await mergePdfs(docs);
   await writeFile(outPath, await merged.save());
@@ -238,7 +238,7 @@ async function mergePdfFiles(paths: string[], outPath: string) {
 ### Extract a Specific Chapter
 
 ```ts
-const doc = await PdfDocument.load(bookBytes);
+const doc = await loadPdf(bookBytes);
 
 // Table of contents tells us chapter 3 runs pages 42-67 (0-indexed)
 const [chapter3] = await splitPdf(doc, [[41, 66]]);
@@ -248,9 +248,9 @@ const chapterBytes = await chapter3.save();
 ### Assemble a Report from Multiple Sources
 
 ```ts
-const cover    = await PdfDocument.load(coverBytes);
-const body     = await PdfDocument.load(bodyBytes);
-const appendix = await PdfDocument.load(appendixBytes);
+const cover    = await loadPdf(coverBytes);
+const body     = await loadPdf(bodyBytes);
+const appendix = await loadPdf(appendixBytes);
 
 const report = createPdf();
 report.setTitle('2025 Annual Report');
@@ -270,8 +270,8 @@ const reportBytes = await report.save();
 ### Interleave Pages (e.g. front/back scanning)
 
 ```ts
-const fronts = await PdfDocument.load(frontBytes);   // even pages
-const backs  = await PdfDocument.load(backBytes);    // odd pages (reversed)
+const fronts = await loadPdf(frontBytes);   // even pages
+const backs  = await loadPdf(backBytes);    // odd pages (reversed)
 
 const combined = createPdf();
 const pageCount = fronts.getPageCount();

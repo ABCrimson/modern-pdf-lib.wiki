@@ -1,6 +1,6 @@
 # Annotations
 
-**modern-pdf-lib v0.13.0** — 16 annotation types with auto-generated appearances.
+**modern-pdf-lib v0.14.0** — 16 annotation types with auto-generated appearances.
 
 ---
 
@@ -18,7 +18,7 @@ import {
   PdfAnnotation,
   createAnnotation,
   AnnotationFlags,
-} from 'modern-pdf-lib/annotation';
+} from 'modern-pdf-lib';
 
 // Specific annotation types
 import {
@@ -26,7 +26,7 @@ import {
   PdfUnderlineAnnotation,
   PdfSquigglyAnnotation,
   PdfStrikeOutAnnotation,
-} from 'modern-pdf-lib/annotation';
+} from 'modern-pdf-lib';
 
 import {
   PdfLineAnnotation,
@@ -34,15 +34,15 @@ import {
   PdfCircleAnnotation,
   PdfPolygonAnnotation,
   PdfPolyLineAnnotation,
-} from 'modern-pdf-lib/annotation';
+} from 'modern-pdf-lib';
 
-import { PdfTextAnnotation }     from 'modern-pdf-lib/annotation';
-import { PdfFreeTextAnnotation } from 'modern-pdf-lib/annotation';
-import { PdfStampAnnotation }    from 'modern-pdf-lib/annotation';
-import { PdfInkAnnotation }      from 'modern-pdf-lib/annotation';
-import { PdfLinkAnnotation }     from 'modern-pdf-lib/annotation';
-import { PdfRedactAnnotation }   from 'modern-pdf-lib/annotation';
-import { PdfPopupAnnotation }    from 'modern-pdf-lib/annotation';
+import { PdfTextAnnotation }     from 'modern-pdf-lib';
+import { PdfFreeTextAnnotation } from 'modern-pdf-lib';
+import { PdfStampAnnotation }    from 'modern-pdf-lib';
+import { PdfInkAnnotation }      from 'modern-pdf-lib';
+import { PdfLinkAnnotation }     from 'modern-pdf-lib';
+import { PdfRedactAnnotation }   from 'modern-pdf-lib';
+import { PdfPopupAnnotation }    from 'modern-pdf-lib';
 ```
 
 ---
@@ -75,7 +75,7 @@ import { PdfPopupAnnotation }    from 'modern-pdf-lib/annotation';
 ### Generic Factory
 
 ```ts
-import { createAnnotation, AnnotationFlags } from 'modern-pdf-lib/annotation';
+import { createAnnotation, AnnotationFlags } from 'modern-pdf-lib';
 
 const annot = createAnnotation('Text', {
   rect:     [72, 700, 100, 728],  // [x1, y1, x2, y2] in user space
@@ -114,7 +114,7 @@ interface AnnotationOptions {
 Combine flags with bitwise OR.
 
 ```ts
-import { AnnotationFlags } from 'modern-pdf-lib/annotation';
+import { AnnotationFlags } from 'modern-pdf-lib';
 
 const annot = createAnnotation('Stamp', {
   rect:  [50, 50, 200, 100],
@@ -207,7 +207,7 @@ highlight.setQuadPoints([72, 710, 400, 710, 72, 690, 400, 690]);
 ### Line
 
 ```ts
-import { PdfLineAnnotation } from 'modern-pdf-lib/annotation';
+import { PdfLineAnnotation } from 'modern-pdf-lib';
 
 const line = PdfLineAnnotation.create({
   rect:          [72, 700, 300, 720],
@@ -262,7 +262,7 @@ const polyline = PdfPolyLineAnnotation.create({
 ## Link Annotations
 
 ```ts
-import { PdfLinkAnnotation } from 'modern-pdf-lib/annotation';
+import { PdfLinkAnnotation } from 'modern-pdf-lib';
 
 // External URL
 const urlLink = PdfLinkAnnotation.create({
@@ -295,7 +295,7 @@ page.addAnnotation(pageLink);
 ### Text (Sticky Note)
 
 ```ts
-import { PdfTextAnnotation } from 'modern-pdf-lib/annotation';
+import { PdfTextAnnotation } from 'modern-pdf-lib';
 
 const note = PdfTextAnnotation.create({
   rect:     [500, 750, 520, 770],
@@ -309,7 +309,7 @@ const note = PdfTextAnnotation.create({
 ### Stamp
 
 ```ts
-import { PdfStampAnnotation } from 'modern-pdf-lib/annotation';
+import { PdfStampAnnotation } from 'modern-pdf-lib';
 
 const stamp = PdfStampAnnotation.create({
   rect:      [72, 50, 300, 120],
@@ -320,7 +320,7 @@ const stamp = PdfStampAnnotation.create({
 ### Ink (Freehand Drawing)
 
 ```ts
-import { PdfInkAnnotation } from 'modern-pdf-lib/annotation';
+import { PdfInkAnnotation } from 'modern-pdf-lib';
 
 const ink = PdfInkAnnotation.create({
   rect:  [72, 400, 300, 500],
@@ -335,7 +335,7 @@ const ink = PdfInkAnnotation.create({
 ### Redaction
 
 ```ts
-import { PdfRedactAnnotation } from 'modern-pdf-lib/annotation';
+import { PdfRedactAnnotation } from 'modern-pdf-lib';
 
 const redact = PdfRedactAnnotation.create({
   rect:           [72, 690, 300, 710],

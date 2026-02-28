@@ -1,6 +1,6 @@
 # PDF/A Compliance
 
-**modern-pdf-lib v0.13.0** — Archival-grade PDF generation conforming to ISO 19005.
+**modern-pdf-lib v0.14.0** — Archival-grade PDF generation conforming to ISO 19005.
 
 ---
 
@@ -22,13 +22,13 @@ PDF/A is an ISO standard for the long-term archival of electronic documents. It 
 import {
   validatePdfA,
   enforcePdfA,
-} from 'modern-pdf-lib/compliance';
+} from 'modern-pdf-lib';
 
 import type {
   PdfALevel,
   PdfAValidationResult,
   PdfAIssue,
-} from 'modern-pdf-lib/compliance';
+} from 'modern-pdf-lib';
 ```
 
 ---
@@ -99,7 +99,7 @@ interface PdfAIssue {
 ### Example — Validate and Print Issues
 
 ```ts
-import { validatePdfA } from 'modern-pdf-lib/compliance';
+import { validatePdfA } from 'modern-pdf-lib';
 
 const pdfBytes = await fetch('report.pdf').then(r => r.arrayBuffer())
   .then(b => new Uint8Array(b));
@@ -189,7 +189,7 @@ The safest path to PDF/A compliance is to author the document with the constrain
 
 ```ts
 import { createPdf } from 'modern-pdf-lib';
-import { validatePdfA } from 'modern-pdf-lib/compliance';
+import { validatePdfA } from 'modern-pdf-lib';
 
 const doc = createPdf();
 
@@ -225,8 +225,8 @@ PDF/A-2a and PDF/A-3a require tagged PDF (`/StructTreeRoot`), which overlaps wit
 
 ```ts
 import { createPdf } from 'modern-pdf-lib';
-import { checkAccessibility, isAccessible } from 'modern-pdf-lib/accessibility';
-import { validatePdfA } from 'modern-pdf-lib/compliance';
+import { checkAccessibility, isAccessible } from 'modern-pdf-lib';
+import { validatePdfA } from 'modern-pdf-lib';
 
 const doc = createPdf();
 doc.setTitle('Accessible Archive');

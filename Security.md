@@ -1,6 +1,6 @@
 # Security
 
-**modern-pdf-lib v0.13.0**
+**modern-pdf-lib v0.14.0**
 
 `modern-pdf-lib` provides three distinct security features: encryption of PDF
 content, digital signatures using PKCS#7, and content redaction. All
@@ -87,7 +87,7 @@ const docOwner = await loadPdf(encryptedBytes, { password: 'admin-secret' });
 const docNoPass = await loadPdf(encryptedBytes);
 ```
 
-If the wrong password is supplied a `PasswordError` is thrown. If the
+If the wrong password is supplied an `EncryptedPdfError` is thrown. If the
 document is encrypted but no password is provided and the document has
 a non-empty user password, an `EncryptedPdfError` is thrown.
 
@@ -120,7 +120,7 @@ conforming to ISO 32000-1 §12.8 and the ETSI PDF signature profile.
 ### Signing a document
 
 ```ts
-import { signPdf } from 'modern-pdf-lib/signature';
+import { signPdf } from 'modern-pdf-lib';
 
 // DER-encoded X.509 certificate and PKCS#8 private key
 const certificate = await readFile('signer.crt.der');
@@ -154,7 +154,7 @@ The signing process:
 ### Verifying signatures
 
 ```ts
-import { verifySignatures } from 'modern-pdf-lib/signature';
+import { verifySignatures } from 'modern-pdf-lib';
 
 const results = await verifySignatures(signedPdfBytes);
 
@@ -215,7 +215,7 @@ region and the content-stream operators underneath are removed.
 ### Two-step process
 
 ```ts
-import { markForRedaction, applyRedactions } from 'modern-pdf-lib/redaction';
+import { markForRedaction, applyRedactions } from 'modern-pdf-lib';
 
 const doc = await loadPdf(originalBytes);
 const page = doc.getPage(0);

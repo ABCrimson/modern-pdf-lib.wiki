@@ -2,7 +2,7 @@
 
 `modern-pdf-lib` is a WASM-accelerated PDF creation engine for JavaScript. It runs in Node.js, Deno, Bun, Cloudflare Workers, and modern browsers — with a single unified ESM API across all runtimes.
 
-> **Note:** `modern-pdf-lib` is ESM-only. CommonJS (`require()`) is not supported. Node.js 25.7 or later is required.
+> **Note:** `modern-pdf-lib` is ESM + CJS dual format. Works with both `import` and `require()`. Node.js 25.7 or later is required.
 
 ---
 
@@ -241,17 +241,16 @@ Once you have a basic document working, explore the rest of the library:
 
 | Topic                   | Wiki Page                                                         |
 |-------------------------|-------------------------------------------------------------------|
-| Drawing & styling       | [Drawing API](Drawing-API)                                        |
-| Fonts & text            | [Fonts and Text](Fonts-and-Text)                                  |
-| Images                  | [Embedding Images](Embedding-Images)                              |
+| Annotations             | [Annotations](Annotations)                                        |
+| Fonts & text            | [Font Subsetting](Font-Subsetting)                                  |
+| WASM acceleration       | [WASM Acceleration](WASM-Acceleration)                              |
 | Forms (AcroForms)       | [Forms](Forms)                                                    |
-| PDF merging & splitting | [Document Manipulation](Document-Manipulation)                    |
-| Encryption              | [Encryption and Security](Encryption-and-Security)                |
+| PDF merging & splitting | [Merge and Split](Merge-and-Split)                    |
+| Encryption              | [Security](Security)                |
 | Accessibility (PDF/UA)  | [Accessibility](Accessibility)                                    |
-| Digital signatures      | [Digital Signatures](Digital-Signatures)                          |
-| API reference           | [API Reference](API-Reference)                                    |
-| Changelog               | [Changelog](Changelog)                                            |
+| Digital signatures      | [Security](Security)                          |
+| Architecture            | [Architecture](Architecture)                                    |
 
 ---
 
-*modern-pdf-lib v0.13.0 — ESM-only — Node 25.7+ / Deno / Bun / Cloudflare Workers / Browser*
+*modern-pdf-lib v0.14.0 — ESM + CJS — Node 25.7+ / Deno / Bun / Cloudflare Workers / Browser*

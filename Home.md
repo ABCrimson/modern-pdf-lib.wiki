@@ -4,7 +4,7 @@
 
 ### The PDF engine for modern JavaScript
 
-**v0.13.0** · [npm](https://www.npmjs.com/package/modern-pdf-lib) · [API Docs](https://abcrimson.github.io/modern-pdf-lib/api/) · [GitHub](https://github.com/ABCrimson/modern-pdf-lib)
+**v0.14.0** · [npm](https://www.npmjs.com/package/modern-pdf-lib) · [API Docs](https://abcrimson.github.io/modern-pdf-lib/api/) · [GitHub](https://github.com/ABCrimson/modern-pdf-lib)
 
 </div>
 
@@ -33,8 +33,8 @@
 ## At a Glance
 
 ```
-modern-pdf-lib v0.13.0
-  2,199 tests · 100 suites · 42 Rust WASM tests
+modern-pdf-lib v0.14.0
+  2,199 tests · 100 suites · 157 Rust WASM tests
   1 dependency (fflate) · ESM + CJS · TypeScript 6.0
   Node · Deno · Bun · Cloudflare Workers · Browsers
 ```

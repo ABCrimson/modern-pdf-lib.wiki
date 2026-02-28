@@ -1,6 +1,6 @@
 # Text Shaping
 
-**modern-pdf-lib v0.13.0**
+**modern-pdf-lib v0.14.0**
 
 Text shaping is the process of converting a Unicode string into a sequence of
 positioned glyphs ready for rendering. For simple scripts a naïve one-codepoint
@@ -130,7 +130,7 @@ shaping — simply call `initShapingWasm()` before drawing text.
 ### Explicit initialization
 
 ```ts
-import { initShapingWasm, isShapingWasmReady } from 'modern-pdf-lib/textShaper';
+import { initShapingWasm, isShapingWasmReady } from 'modern-pdf-lib';
 
 // Load rustybuzz WASM (auto-detects path for Node, Bun, Deno, browser)
 await initShapingWasm();
@@ -154,7 +154,7 @@ await initShapingWasm();
 You can call the shaper directly for advanced use cases:
 
 ```ts
-import { shapeText, shapeTextSync, shapingResultWidth, glyphIdsFromShapingResult } from 'modern-pdf-lib/textShaper';
+import { shapeText, shapeTextSync, shapingResultWidth, glyphIdsFromShapingResult } from 'modern-pdf-lib';
 import { extractMetrics } from 'modern-pdf-lib';
 
 const metrics = extractMetrics(fontBytes);
