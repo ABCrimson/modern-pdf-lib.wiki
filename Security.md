@@ -1,6 +1,6 @@
 # Security
 
-**modern-pdf-lib v0.14.0**
+**modern-pdf-lib v0.14.1**
 
 `modern-pdf-lib` provides three distinct security features: encryption of PDF
 content, digital signatures using PKCS#7, and content redaction. All
@@ -108,16 +108,18 @@ manages per-object key derivation and encryption:
 - **V=5/R=6 (AES-256)**: Uses SHA-256 and SHA-512 for key derivation per
   ISO 32000-2 §7.6.4. The file encryption key is a 32-byte random value
   encrypted with owner/user keys derived from passwords via the Validation
-  Salt / Key Salt scheme.
+  Salt / Key Salt scheme. Passwords are normalised with SASLprep (RFC 4013)
+  before hashing, as required by the specification.
 
 ---
 
 ## Digital Signatures
 
 `modern-pdf-lib` supports creating and verifying PDF digital signatures
-conforming to ISO 32000-1 §12.8 and the ETSI PDF signature profile.
+conforming to ISO 32000-1 §12.8 and the ETSI PDF signature profile. Both
+invisible and visible signatures are supported.
 
-### Signing a document
+### Signing a document (invisible)
 
 ```ts
 import { signPdf } from 'modern-pdf-lib';
@@ -126,15 +128,33 @@ import { signPdf } from 'modern-pdf-lib';
 const certificate = await readFile('signer.crt.der');
 const privateKey  = await readFile('signer.key.der');
 
-const signedBytes = await signPdf(pdfBytes, {
-  certificate,
-  privateKey,
+const signedBytes = await signPdf(pdfBytes, 'Signature1', {
+  certDer:       certificate,
+  keyDer:        privateKey,
   hashAlgorithm: 'SHA-256',          // 'SHA-256' | 'SHA-384' | 'SHA-512'
   reason:        'Document approval',
   location:      'London, UK',
   contactInfo:   'signer@example.com',
   // Optional: RFC 3161 timestamp authority URL
   timestampUrl:  'https://freetsa.org/tsr',
+});
+```
+
+### Signing a document (visible)
+
+Visible signatures render on a page with a customisable appearance:
+
+```ts
+const signedBytes = await signPdf(pdfBytes, 'Signature1', {
+  certDer:       certificate,
+  keyDer:        privateKey,
+  hashAlgorithm: 'SHA-256',
+  reason:        'Approved',
+  appearance: {
+    pageIndex: 0,
+    rect:      [50, 50, 250, 120],
+    label:     'Signed by Alice',
+  },
 });
 ```
 

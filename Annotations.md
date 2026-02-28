@@ -1,6 +1,6 @@
 # Annotations
 
-**modern-pdf-lib v0.14.0** — 16 annotation types with auto-generated appearances.
+**modern-pdf-lib v0.14.1** — 18 annotation types with auto-generated appearances.
 
 ---
 
@@ -36,13 +36,15 @@ import {
   PdfPolyLineAnnotation,
 } from 'modern-pdf-lib';
 
-import { PdfTextAnnotation }     from 'modern-pdf-lib';
-import { PdfFreeTextAnnotation } from 'modern-pdf-lib';
-import { PdfStampAnnotation }    from 'modern-pdf-lib';
-import { PdfInkAnnotation }      from 'modern-pdf-lib';
-import { PdfLinkAnnotation }     from 'modern-pdf-lib';
-import { PdfRedactAnnotation }   from 'modern-pdf-lib';
-import { PdfPopupAnnotation }    from 'modern-pdf-lib';
+import { PdfTextAnnotation }           from 'modern-pdf-lib';
+import { PdfFreeTextAnnotation }       from 'modern-pdf-lib';
+import { PdfStampAnnotation }          from 'modern-pdf-lib';
+import { PdfInkAnnotation }            from 'modern-pdf-lib';
+import { PdfLinkAnnotation }           from 'modern-pdf-lib';
+import { PdfRedactAnnotation }         from 'modern-pdf-lib';
+import { PdfPopupAnnotation }          from 'modern-pdf-lib';
+import { PdfCaretAnnotation }          from 'modern-pdf-lib';
+import { PdfFileAttachmentAnnotation } from 'modern-pdf-lib';
 ```
 
 ---
@@ -67,6 +69,8 @@ import { PdfPopupAnnotation }    from 'modern-pdf-lib';
 | Link | `PdfLinkAnnotation` | `Link` | Clickable region |
 | Redaction | `PdfRedactAnnotation` | `Redact` | Redaction mark |
 | Popup | `PdfPopupAnnotation` | `Popup` | Comment popup window |
+| Caret | `PdfCaretAnnotation` | `Caret` | Text insertion point |
+| File attachment | `PdfFileAttachmentAnnotation` | `FileAttachment` | Embedded file icon |
 
 ---
 
@@ -346,6 +350,50 @@ const redact = PdfRedactAnnotation.create({
 // Apply the redaction (removes underlying content)
 await redact.apply(page);
 ```
+
+### Caret (Text Insertion Point)
+
+```ts
+import { PdfCaretAnnotation } from 'modern-pdf-lib';
+
+const caret = PdfCaretAnnotation.create({
+  rect:   [150, 700, 170, 720],
+  color:  { r: 0, g: 0, b: 1 },
+  symbol: 'P',          // 'None' | 'P' (paragraph)
+  contents: 'Insert new paragraph here',
+});
+
+page.addAnnotation(caret);
+```
+
+| Method | Description |
+|--------|-------------|
+| `getSymbol()` / `setSymbol(symbol)` | Caret symbol: `'None'` or `'P'` (paragraph). |
+| `getCaretRect()` / `setCaretRect(rect)` | Optional tight bounding box for the caret glyph. |
+
+### File Attachment
+
+```ts
+import { PdfFileAttachmentAnnotation } from 'modern-pdf-lib';
+
+const attachment = PdfFileAttachmentAnnotation.create({
+  rect:            [72, 700, 100, 728],
+  fileName:        'report.csv',
+  fileData:        csvBytes,       // Uint8Array
+  mimeType:        'text/csv',
+  fileDescription: 'Q4 revenue data',
+  icon:            'Paperclip',    // 'GraphPushPin' | 'PaperclipTag' | 'Paperclip' | 'Tag'
+});
+
+page.addAnnotation(attachment);
+```
+
+| Method | Description |
+|--------|-------------|
+| `getIcon()` / `setIcon(icon)` | Display icon for the attachment. |
+| `getFileName()` | Name of the embedded file. |
+| `getFileData()` | Raw file bytes (`Uint8Array`). |
+| `buildFileSpec(registry)` | Builds the `/FS` file specification dictionary. |
 
 ---
 

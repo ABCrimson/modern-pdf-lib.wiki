@@ -1,6 +1,6 @@
 # Architecture
 
-**modern-pdf-lib v0.14.0** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
+**modern-pdf-lib v0.14.1** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
 
 ---
 
@@ -71,7 +71,7 @@ src/
 │       ├── buttonField.ts     PdfButtonField (push button)
 │       └── signatureField.ts  PdfSignatureField
 │
-├── annotation/                16 annotation types + appearance generators
+├── annotation/                18 annotation types + appearance generators
 │   ├── index.ts               Barrel
 │   ├── pdfAnnotation.ts       PdfAnnotation base class + AnnotationType union
 │   ├── appearanceGenerator.ts Appearance stream builders for each type
@@ -545,7 +545,7 @@ WASM files are shipped separately from the JS bundle (`"./wasm/*"` export). This
 ### Test infrastructure
 
 ```
-vitest 4.1           Unit + integration tests  (2,199 tests, 100 suites)
+vitest 4.1           Unit + integration tests  (2,243 tests, 103 suites)
 playwright 1.59      End-to-end browser tests  (tests/e2e/)
 miniflare 4          Cloudflare Workers tests  (tests/integration/workers/)
 ```

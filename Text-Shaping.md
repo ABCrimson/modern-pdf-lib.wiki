@@ -1,6 +1,6 @@
 # Text Shaping
 
-**modern-pdf-lib v0.14.0**
+**modern-pdf-lib v0.14.1**
 
 Text shaping is the process of converting a Unicode string into a sequence of
 positioned glyphs ready for rendering. For simple scripts a naïve one-codepoint

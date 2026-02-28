@@ -1,6 +1,6 @@
 # WASM Acceleration
 
-**modern-pdf-lib v0.14.0**
+**modern-pdf-lib v0.14.1**
 
 All heavy computation in `modern-pdf-lib` has a pure-JavaScript fallback that
 produces **bit-identical output** to the WASM path. WASM acceleration is

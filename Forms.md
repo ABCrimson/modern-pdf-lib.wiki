@@ -1,6 +1,6 @@
 # Forms
 
-**modern-pdf-lib v0.14.0**
+**modern-pdf-lib v0.14.1**
 
 `modern-pdf-lib` provides a complete AcroForm API. You can read, fill, create,
 and flatten PDF interactive forms. All seven AcroForm field types from the PDF

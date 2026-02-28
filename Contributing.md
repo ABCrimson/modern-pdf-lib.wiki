@@ -20,7 +20,7 @@ After installation, run the full test suite to verify your environment:
 npm test
 ```
 
-All 2,199 tests should pass before you begin making changes.
+All 2,243 tests should pass before you begin making changes.
 
 ---
 
@@ -28,7 +28,7 @@ All 2,199 tests should pass before you begin making changes.
 
 | Script | Purpose |
 |---|---|
-| `npm test` | Run 2,199 unit tests (Vitest) |
+| `npm test` | Run 2,243 unit tests (Vitest) |
 | `npm run typecheck` | TypeScript 6.0 strict checking |
 | `npm run build` | Build ESM + CJS bundles (tsdown) |
 | `npm run build:wasm` | Build Rust WASM modules (requires Rust + wasm-pack) |
@@ -46,7 +46,7 @@ The project has three distinct test layers. All are expected to pass on every pu
 
 ### TypeScript Unit Tests
 
-- **2,199 tests** across **100 suites**, written in TypeScript and run via [Vitest](https://vitest.dev/).
+- **2,243 tests** across **103 suites**, written in TypeScript and run via [Vitest](https://vitest.dev/).
 - Tests live under `tests/unit/` and are co-organized with the source structure.
 
 ```sh
@@ -148,7 +148,7 @@ For a detailed walkthrough of the module structure, parsing pipeline, rendering 
 
 When filing a bug, please include:
 
-- The version of modern-pdf-lib (`v0.14.0` or the commit SHA).
+- The version of modern-pdf-lib (`v0.14.1` or the commit SHA).
 - A minimal reproducible script or PDF file.
 - The runtime and version (e.g. Node 25.7.0, Chrome 132, Cloudflare Workers).
 - The full error message and stack trace if applicable.
