@@ -1,6 +1,6 @@
 # Advanced Features
 
-**modern-pdf-lib v0.14.1** — Layers, outlines, watermarks, linearization, file attachments, text extraction, incremental saves, and low-level PDF operators.
+**modern-pdf-lib v0.15.1** — Layers, outlines, watermarks, linearization, file attachments, text extraction, incremental saves, and low-level PDF operators.
 
 ---
 

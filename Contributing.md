@@ -148,7 +148,7 @@ For a detailed walkthrough of the module structure, parsing pipeline, rendering 
 
 When filing a bug, please include:
 
-- The version of modern-pdf-lib (`v0.14.1` or the commit SHA).
+- The version of modern-pdf-lib (`v0.15.1` or the commit SHA).
 - A minimal reproducible script or PDF file.
 - The runtime and version (e.g. Node 25.7.0, Chrome 132, Cloudflare Workers).
 - The full error message and stack trace if applicable.

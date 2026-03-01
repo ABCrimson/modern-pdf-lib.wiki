@@ -253,4 +253,4 @@ Once you have a basic document working, explore the rest of the library:
 
 ---
 
-*modern-pdf-lib v0.14.1 — ESM + CJS — Node 25.7+ / Deno / Bun / Cloudflare Workers / Browser*
+*modern-pdf-lib v0.15.1 — ESM + CJS — Node 25.7+ / Deno / Bun / Cloudflare Workers / Browser*

@@ -4,7 +4,7 @@
 
 ### The PDF engine for modern JavaScript
 
-**v0.14.1** · [npm](https://www.npmjs.com/package/modern-pdf-lib) · [API Docs](https://abcrimson.github.io/modern-pdf-lib/api/) · [GitHub](https://github.com/ABCrimson/modern-pdf-lib)
+**v0.15.1** · [npm](https://www.npmjs.com/package/modern-pdf-lib) · [API Docs](https://abcrimson.github.io/modern-pdf-lib/api/) · [GitHub](https://github.com/ABCrimson/modern-pdf-lib)
 
 </div>
 
@@ -26,15 +26,16 @@
 | **10** | [[Merge and Split]] | Combining and splitting PDF documents |
 | **11** | [[Annotations]] | 18 annotation types with appearance generation |
 | **12** | [[Advanced Features]] | Layers, outlines, watermarks, redaction |
-| **13** | [[Contributing]] | Development setup, testing, architecture overview |
+| **13** | [[Image Optimization]] | JPEG recompression, deduplication, DPI analysis, CLI |
+| **14** | [[Contributing]] | Development setup, testing, architecture overview |
 
 ---
 
 ## At a Glance
 
 ```
-modern-pdf-lib v0.14.1
-  2,243 tests · 103 suites · 157 Rust WASM tests
+modern-pdf-lib v0.15.1
+  2,323 tests · 110 suites · 157 Rust WASM tests
   1 dependency (fflate) · ESM + CJS · TypeScript 6.0
   Node · Deno · Bun · Cloudflare Workers · Browsers
 ```
@@ -52,9 +53,10 @@ modern-pdf-lib v0.14.1
 | Complex script shaping | Yes | — |
 | Streaming output | Yes | — |
 | Annotations (18 types) | Yes | — |
+| Image optimization | Yes (WASM JPEG) | — |
 | Layers (OCG) | Yes | — |
 | Merge and split | Yes | Copy only |
-| WASM acceleration | Yes | — |
+| WASM acceleration | Yes (6 modules) | — |
 | Active maintenance | Yes | Inactive since 2021 |
 
 ---

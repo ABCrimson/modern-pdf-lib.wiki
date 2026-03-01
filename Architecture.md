@@ -1,6 +1,6 @@
 # Architecture
 
-**modern-pdf-lib v0.14.1** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
+**modern-pdf-lib v0.15.1** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
 
 ---
 
@@ -130,7 +130,12 @@ src/
 │   ├── image/
 │   │   ├── jpegEmbed.ts       JPEG embedding (raw bytes passthrough)
 │   │   ├── pngEmbed.ts        PNG decode → raw pixel data embedding
-│   │   └── imageOptimize.ts   Pre-save image optimization hooks
+│   │   ├── imageOptimize.ts   Pre-save image optimization hooks
+│   │   ├── imageExtract.ts    Extract image XObjects from parsed PDFs
+│   │   ├── batchOptimize.ts   optimizeAllImages() — batch recompression
+│   │   ├── deduplicateImages.ts  FNV-1a hash deduplication
+│   │   ├── grayscaleDetect.ts    RGB→gray detection + conversion
+│   │   └── dpiAnalyze.ts      DPI computation + downscale targets
 │   └── svg/
 │       ├── index.ts
 │       ├── svgParser.ts       SVG element + attribute parsing
@@ -150,7 +155,11 @@ src/
 │   ├── viewerPreferences.ts   ViewerPreferences type + dict builder
 │   └── pdfViewerPreferences.ts  PdfViewerPreferences — 14 getter/setter pairs
 │
-├── wasm/                      Rust crate sources (5 modules)
+├── cli/                       CLI tools
+│   ├── index.ts               CLI router (npx modern-pdf)
+│   └── optimize.ts            Image optimization command
+│
+├── wasm/                      Rust crate sources (6 modules)
 │   └── loader.ts              Universal WASM loader — all runtimes
 │
 ├── runtime/                   Runtime detection and adapters
@@ -396,9 +405,9 @@ const items = extractText(page, { sortByPosition: true });
 
 ## WASM Architecture
 
-All five WASM modules are **strictly optional**. Every code path has a pure-JavaScript fallback that is selected automatically when the WASM module has not been loaded. WASM is never imported at the top level — it is always lazy-loaded on first use.
+All six WASM modules are **strictly optional**. Every code path has a pure-JavaScript fallback that is selected automatically when the WASM module has not been loaded. WASM is never imported at the top level — it is always lazy-loaded on first use.
 
-### The five modules
+### The six modules
 
 | Module name | Rust crate | Replaces | Speedup |
 |---|---|---|---|
@@ -407,6 +416,7 @@ All five WASM modules are **strictly optional**. Every code path has a pure-Java
 | `ttf` | `src/wasm/ttf/` | JS font metric extraction | 2–3x on font parse |
 | `shaping` | `src/wasm/shaping/` | JS kerning/ligature engine | varies |
 | `jbig2` | `src/wasm/jbig2/` | JBIG2 bilevel image decoding | ~3x (29 KB binary) |
+| `jpeg` | `src/wasm/jpeg/` | JPEG encode/decode for image optimization | ~4x |
 
 ### Fallback chain (deflate example)
 
@@ -476,7 +486,7 @@ The project uses [tsdown](https://github.com/sxzz/tsdown) — an esbuild-based b
 ```typescript
 // tsdown.config.ts
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: ['src/index.ts', 'src/cli/index.ts'],
   format: ['esm', 'cjs'],      // dual-format output
   dts: true,                   // generate .d.mts + .d.cts
   clean: true,
@@ -532,12 +542,13 @@ ESM consumers (`import`) get `.mjs` with full static analysis and tree-shaking. 
 ```
 scripts/build-wasm.sh
     │
-    └─ wasm-pack build --target web --release  (for each of 5 crates)
+    └─ wasm-pack build --target web --release  (for each of 6 crates)
          ├─ src/wasm/deflate/  → dist/wasm/modern_pdf_deflate_bg.wasm
          ├─ src/wasm/png/      → dist/wasm/modern_pdf_png_bg.wasm
          ├─ src/wasm/ttf/      → dist/wasm/modern_pdf_ttf_bg.wasm
          ├─ src/wasm/shaping/  → dist/wasm/modern_pdf_shaping_bg.wasm
-         └─ src/wasm/jbig2/    → dist/wasm/modern_pdf_jbig2_bg.wasm
+         ├─ src/wasm/jbig2/    → dist/wasm/modern_pdf_jbig2_bg.wasm
+         └─ src/wasm/jpeg/     → dist/wasm/modern_pdf_jpeg_bg.wasm
 ```
 
 WASM files are shipped separately from the JS bundle (`"./wasm/*"` export). This ensures the 0 WASM overhead for consumers who never call `configureWasmLoader`.
