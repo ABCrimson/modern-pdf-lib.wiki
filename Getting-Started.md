@@ -2,7 +2,7 @@
 
 `modern-pdf-lib` is a WASM-accelerated PDF creation engine for JavaScript. It runs in Node.js, Deno, Bun, Cloudflare Workers, and modern browsers — with a single unified ESM API across all runtimes.
 
-> **Note:** `modern-pdf-lib` is ESM + CJS dual format. Works with both `import` and `require()`. Node.js 25.7 or later is required.
+> **Note:** `modern-pdf-lib` is ESM + CJS dual format. Works with both `import` and `require()`. Node.js 26.4 or later is required.
 
 ---
 
@@ -100,7 +100,7 @@ await readable.pipeTo(Writable.toWeb(dest));
 console.log('Streamed to streamed-output.pdf');
 ```
 
-> **Tip:** `saveAsStream()` returns a standard [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Streams_API) `ReadableStream`, so it works identically across Node.js 25.7+, Deno, and browsers.
+> **Tip:** `saveAsStream()` returns a standard [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Streams_API) `ReadableStream`, so it works identically across Node.js 26.4+, Deno, and browsers.
 
 ---
 
@@ -127,7 +127,7 @@ async function downloadPdf() {
 }
 ```
 
-> **Note:** `saveAsBlob()` is only available in browser environments. Calling it in Node.js or a Worker runtime will throw an error. Use `save()` or `saveAsStream()` in those environments instead.
+> **Note:** `saveAsBlob()` works in any runtime with a global `Blob` (browsers, Node.js, Deno, Bun, Workers) — but it exists for browser download links. On servers, prefer `save()` (a `Uint8Array`) or `saveAsStream()`.
 
 ---
 
@@ -184,38 +184,21 @@ console.log('Saved output.pdf');
 
 ## WASM Initialization
 
-`modern-pdf-lib` ships with an optional WebAssembly module that accelerates:
+`modern-pdf-lib` ships with optional WebAssembly modules that accelerate compression, PNG decoding, font parsing/subsetting, text shaping, JBIG2 decoding, and JPEG encode/decode. **WASM is never loaded automatically** — without it, the library uses pure-JS fallbacks that produce identical output.
 
-- **Font subsetting** — dramatically reduces file size for embedded fonts
-- **Text shaping** — correct glyph ordering for complex scripts (Arabic, Indic, etc.)
+### Opting in
 
-### Auto Mode (recommended)
-
-By default, the library initializes the WASM module automatically on first use. No configuration is required for most projects.
-
-```js
-// WASM is loaded lazily — no setup needed
-const pdf  = createPdf();
-const page = pdf.addPage(PageSizes.A4);
-
-page.drawText('WASM kicks in automatically', { x: 72, y: 720, size: 18 });
-
-const bytes = await pdf.save();
-```
-
-### Explicit Initialization
-
-If you need fine-grained control — for example, to pre-warm the WASM engine during application startup or to supply a custom `.wasm` URL — use `initWasm()`:
+Call `initWasm()` once during application startup and select the modules you want:
 
 ```js
 import { initWasm, createPdf, PageSizes, rgb } from 'modern-pdf-lib';
 
 // Call once, before any PDF operations.
-// Resolves when the WASM module is fully loaded and compiled.
 await initWasm({
-  // Optional: override the default .wasm asset URL.
-  // Useful when self-hosting assets or enforcing a CDN policy.
-  wasmUrl: 'https://your-cdn.example.com/modern-pdf-lib/modern-pdf-lib.wasm',
+  deflate: true,   // faster stream compression
+  png: true,       // faster PNG decoding
+  fonts: true,     // faster font parsing & subsetting
+  jpeg: true,      // JPEG encode/decode (required for image optimization)
 });
 
 const pdf  = createPdf();
@@ -226,12 +209,30 @@ page.drawText('WASM is ready', { x: 72, y: 720, size: 24, color: rgb(0, 0.6, 0.2
 const bytes = await pdf.save();
 ```
 
-> **Note:** Calling `initWasm()` more than once is safe — subsequent calls resolve immediately using the already-loaded module.
+### Supplying your own bytes
 
-| Mode     | How to use                              | When to choose                                      |
-|----------|-----------------------------------------|-----------------------------------------------------|
-| Auto     | Just import and call `createPdf()`      | Most projects — simple, zero config                 |
-| Explicit | `await initWasm()` before first use     | App startup pre-warming, custom CDN, test isolation |
+If your deployment requires specific asset locations (self-hosted CDN, Cloudflare Workers with no filesystem), provide pre-loaded WASM bytes:
+
+```js
+const [deflateWasm, pngWasm] = await Promise.all([
+  fetch(new URL('./wasm/deflate.wasm', import.meta.url)).then((r) => r.arrayBuffer()),
+  fetch(new URL('./wasm/png.wasm', import.meta.url)).then((r) => r.arrayBuffer()),
+]);
+
+await initWasm({
+  deflateWasm: new Uint8Array(deflateWasm),
+  pngWasm: new Uint8Array(pngWasm),
+});
+```
+
+> **Note:** Calling `initWasm()` more than once is safe — already-loaded modules are reused.
+
+| Mode        | How to use                                   | When to choose                                    |
+|-------------|----------------------------------------------|---------------------------------------------------|
+| Pure JS     | Just import and call `createPdf()`           | Default — zero config, identical output           |
+| WASM opt-in | `await initWasm({ … })` before first use     | Performance-critical workloads, image optimization |
+
+See [[WASM Acceleration]] for the full module list and loading strategies.
 
 ---
 
@@ -253,4 +254,4 @@ Once you have a basic document working, explore the rest of the library:
 
 ---
 
-*modern-pdf-lib v0.15.1 — ESM + CJS — Node 25.7+ / Deno / Bun / Cloudflare Workers / Browser*
+*modern-pdf-lib v0.40.2 — ESM + CJS — Node 26.4+ / Deno / Bun / Cloudflare Workers / Browser*

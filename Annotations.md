@@ -1,6 +1,6 @@
 # Annotations
 
-**modern-pdf-lib v0.15.1** — 18 annotation types with auto-generated appearances.
+**modern-pdf-lib v0.40.2** — 18 annotation types with auto-generated appearances.
 
 ---
 
@@ -447,12 +447,16 @@ class PdfAnnotation {
 
 ## Adding Annotations to a Page
 
-```ts
-// Add a single annotation
-page.addAnnotation(highlight);
+`page.addAnnotation(type, options)` creates the annotation, attaches it to
+the page, and returns the instance:
 
-// Add multiple at once
-page.addAnnotations([highlight, underline, link]);
+```ts
+// Create + add in one call
+const highlight = page.addAnnotation('Highlight', {
+  rect: [72, 700, 200, 715],
+  color: { r: 1, g: 0.9, b: 0 },
+  contents: 'Key finding',
+});
 
 // Get all annotations on a page
 const annotations = page.getAnnotations();
@@ -461,6 +465,10 @@ annotations.forEach(a => console.log(a.getType(), a.getRect()));
 // Remove an annotation
 page.removeAnnotation(highlight);
 ```
+
+Annotations built with the standalone `createAnnotation()` factory serve
+lower-level workflows (e.g. serializing via `toDict()` yourself); use
+`page.addAnnotation()` when the annotation belongs on a page.
 
 ---
 

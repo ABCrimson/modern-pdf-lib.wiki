@@ -1,6 +1,6 @@
 # Merge and Split
 
-**modern-pdf-lib v0.15.1** — Combining, dividing, and rearranging PDF documents.
+**modern-pdf-lib v0.40.2** — Combining, dividing, and rearranging PDF documents.
 
 ---
 
@@ -135,13 +135,13 @@ function copyPages(
 
 ### doc.copyPages (instance method)
 
-Equivalent instance-method form on `PdfDocument`:
+Equivalent instance-method form on `PdfDocument` (async):
 
 ```ts
 const source = await loadPdf(sourceBytes);
 const target = createPdf();
 
-const newPages = target.copyPages(source, [0, 1, 2]);
+const newPages = await target.copyPages(source, [0, 1, 2]);
 // newPages is PdfPage[]
 ```
 
@@ -177,12 +177,16 @@ const inserted = doc.insertPage(0, [595, 842]); // insert at front
 
 ### removePage / removePages
 
+`removePage` is a document method; batch removal is a standalone function:
+
 ```ts
+import { removePages } from 'modern-pdf-lib';
+
 // Remove by zero-based index
 doc.removePage(2);
 
 // Remove multiple indices (in any order — internally sorted descending)
-doc.removePages([0, 3, 5]);
+removePages(doc, [0, 3, 5]);
 ```
 
 ### movePage
@@ -195,15 +199,19 @@ doc.movePage(5, 0);
 ### reversePages
 
 ```ts
+import { reversePages } from 'modern-pdf-lib';
+
 // Reverse the page order of the entire document
-doc.reversePages();
+reversePages(doc);
 ```
 
 ### rotateAllPages
 
 ```ts
+import { rotateAllPages } from 'modern-pdf-lib';
+
 // Rotate all pages 90 degrees clockwise
-doc.rotateAllPages(90);  // accepted values: 0, 90, 180, 270
+rotateAllPages(doc, 90);  // accepted values: 0, 90, 180, 270
 ```
 
 ### getPageCount / getPage / getPages

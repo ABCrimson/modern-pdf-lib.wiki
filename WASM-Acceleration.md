@@ -1,30 +1,33 @@
 # WASM Acceleration
 
-**modern-pdf-lib v0.15.1**
+**modern-pdf-lib v0.40.2**
 
-All heavy computation in `modern-pdf-lib` has a pure-JavaScript fallback that
+Heavy computation in `modern-pdf-lib` has a pure-JavaScript fallback that
 produces **bit-identical output** to the WASM path. WASM acceleration is
 strictly optional and is never required for correctness — it only affects
-performance.
+performance. The one exception is JPEG **re-encoding** during image
+optimization: there is no pure-JS JPEG encoder, so without the `jpeg`
+module recompression is skipped and images pass through unchanged (still
+correct output, just not recompressed).
 
 ---
 
 ## Overview
 
-| Module | Rust crate | Purpose | Typical speedup |
+| Module | Rust dependency | Purpose | Typical speedup |
 |---|---|---|---|
-| `libdeflate` | `libdeflate-rs` | Zlib/deflate stream compression for PDF streams | ~2× |
-| `png` | `png` (image crate) | PNG image decoding (filter reconstruction + deinterlace) | ~5× |
+| `libdeflate` | `flate2` | Zlib/deflate stream compression for PDF streams | ~2× |
+| `png` | `png` crate | PNG image decoding (filter reconstruction + deinterlace) | ~5× |
 | `ttf` | `ttf-parser` | Font metric extraction (cmap, hmtx, head, hhea) | ~3× |
 | `shaping` | `rustybuzz` | Full OpenType text shaping (ligatures, RTL, mark positioning) | ~10× |
-| `jbig2` | `jbig2-rs` | JBIG2 bilevel image decoding | ~3× |
-| `jpeg` | `jpeg-encoder` + `jpeg-decoder` | JPEG encoding/decoding for image optimization | ~4× |
+| `jbig2` | in-crate pure-Rust decoder | JBIG2 bilevel image decoding | ~3× |
+| `jpeg` | `jpeg-encoder` + `jpeg-decoder` | JPEG encode/decode for image optimization | required for recompression |
 
 All six modules are compiled with `wasm-pack` and expose their exports via
 `wasm-bindgen`. The generated `.wasm` binaries are found at:
 
 ```
-src/wasm/libdeflate/pkg/modern_pdf_deflate_bg.wasm
+src/wasm/libdeflate/pkg/modern_pdf_libdeflate_bg.wasm
 src/wasm/png/pkg/modern_pdf_png_bg.wasm
 src/wasm/ttf/pkg/modern_pdf_ttf_bg.wasm
 src/wasm/shaping/pkg/modern_pdf_shaping_bg.wasm
@@ -39,9 +42,9 @@ src/wasm/jpeg/pkg/modern_pdf_jpeg_bg.wasm
 ### libdeflate
 
 The JS fallback uses [fflate](https://github.com/101arrowz/fflate) for
-deflate compression. The WASM module wraps the `libdeflate` C library
-(via the `libdeflate-rs` Rust crate) for substantially faster compression
-of large content streams and font programs.
+deflate compression. The WASM module compiles Rust's `flate2` crate to
+WebAssembly for substantially faster compression of large content streams
+and font programs.
 
 Activated by passing `deflate: true` to `initWasm()`.
 
@@ -49,9 +52,8 @@ Activated by passing `deflate: true` to `initWasm()`.
 
 PNG decoding in JavaScript requires reconstructing filtered scanlines and
 potentially deinterlacing Adam7 interlaced images. The WASM module uses
-Rust's `image` crate (`png` feature) which executes native SIMD-friendly
-code compiled to WASM. The speedup is most noticeable for large images or
-batches of many images.
+Rust's `png` crate compiled to WASM. The speedup is most noticeable for
+large images or batches of many images.
 
 Activated by passing `png: true` to `initWasm()`.
 
@@ -119,6 +121,24 @@ that are decoded in `src/assets/font/textShaper.ts`:
 
 Activated by calling `initShapingWasm()` from `src/assets/font/textShaper.ts`.
 
+### jbig2
+
+Decodes JBIG2 bilevel (1-bit) images — common in scanned documents — via a
+pure-Rust decoder implemented inside the crate (no external JBIG2
+dependency). Exposes `decode_jbig2(data)` and
+`decode_jbig2_with_globals(data, globals)` for streams that reference a
+shared `/JBIG2Globals` segment. The JS fallback lives in
+`src/parser/jbig2Decode.ts`.
+
+### jpeg
+
+Wraps the Rust `jpeg-encoder` and `jpeg-decoder` crates, exposing
+`encode_jpeg(...)` (quality, progressive, chroma subsampling) and
+`decode_jpeg(data)`. This module powers [[Image Optimization]]: JPEG
+**re-encoding has no pure-JS fallback**, so `optimizeAllImages()` /
+`recompressImage()` skip recompression when the module is not loaded.
+Activated by passing `jpeg: true` to `initWasm()`.
+
 
 
 ---
@@ -128,15 +148,19 @@ Activated by calling `initShapingWasm()` from `src/assets/font/textShaper.ts`.
 ```ts
 import { initWasm } from 'modern-pdf-lib';
 
-// Load all six WASM modules
+// Load the four initWasm-managed modules
 await initWasm({
   deflate: true,
   png:     true,
   fonts:   true,
   jpeg:    true,
 });
-
 ```
+
+The `shaping` and `jbig2` modules are initialized through their own entry
+points (`initShapingWasm()` in the text shaper, `initJBIG2Wasm()` in the
+JBIG2 bridge) and are loaded lazily on first use of the corresponding
+feature.
 
 `initWasm()` is idempotent — subsequent calls after the first successful
 initialization are no-ops.
@@ -160,7 +184,7 @@ On runtimes without a filesystem (Cloudflare Workers, edge environments,
 bundled applications) the WASM bytes must be provided inline:
 
 ```ts
-import deflateWasm from './modern_pdf_deflate_bg.wasm'; // bundler import
+import deflateWasm from './modern_pdf_libdeflate_bg.wasm'; // bundler import
 import { initWasm } from 'modern-pdf-lib';
 
 await initWasm({
@@ -188,7 +212,7 @@ configureWasmLoader({
 
 | Runtime | Auto-load | `fetch()` | Filesystem |
 |---|---|---|---|
-| Node.js >=25.7 | `fs/promises` | Yes | Yes |
+| Node.js >=26.4 | `fs/promises` | Yes | Yes |
 | Bun | `fetch()` | Yes | Yes |
 | Deno | `fetch()` | Yes | Yes |
 | Browser | `fetch()` | Yes | No |

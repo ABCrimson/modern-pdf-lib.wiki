@@ -1,6 +1,6 @@
 # Advanced Features
 
-**modern-pdf-lib v0.15.1** — Layers, outlines, watermarks, linearization, file attachments, text extraction, incremental saves, and low-level PDF operators.
+**modern-pdf-lib v0.40.2** — Layers, outlines, watermarks, linearization, file attachments, text extraction, incremental saves, and low-level PDF operators.
 
 ---
 
@@ -23,18 +23,24 @@ import {
 
 Manages the set of layers for a document and produces the `/OCProperties` dictionary written into the catalog.
 
+The document exposes layers directly — `doc.addLayer()` lazily creates the
+manager behind the scenes. Instantiate `PdfLayerManager` yourself only for
+standalone use:
+
 ```ts
-const layers = doc.createLayerManager();   // returns PdfLayerManager
+// Add layers through the document (visible by default)
+const backgroundLayer = doc.addLayer('Background', true);
+const printLayer      = doc.addLayer('Print Only', true);
+const draftLayer      = doc.addLayer('Draft Watermark', false); // hidden by default
 
-// Add layers (visible by default)
-const backgroundLayer = layers.addLayer('Background', true);
-const printLayer      = layers.addLayer('Print Only', true);
-const draftLayer      = layers.addLayer('Draft Watermark', false); // hidden by default
+doc.getLayers();                // PdfLayer[]
 
-// Query
+// Or manage a standalone PdfLayerManager
+const layers = new PdfLayerManager();
+layers.addLayer('Background', true);
 layers.getLayer('Background');  // PdfLayer | undefined
 layers.getLayers();             // PdfLayer[]
-layers.removeLayer('Draft Watermark');
+layers.removeLayer('Background');
 ```
 
 | Method | Returns | Description |
@@ -48,7 +54,7 @@ layers.removeLayer('Draft Watermark');
 ### PdfLayer
 
 ```ts
-const layer = layers.addLayer('Annotations');
+const layer = doc.addLayer('Annotations');
 
 layer.getName();            // 'Annotations'
 layer.isVisible();          // true
@@ -61,7 +67,7 @@ layer.getRef();             // PdfRef | undefined (after serialization)
 ```ts
 import { beginLayerContent, endLayerContent } from 'modern-pdf-lib';
 
-const textLayer = layers.addLayer('Text Content');
+const textLayer = doc.addLayer('Text Content');
 
 // Wrap page operators in layer markers
 page.pushOperators(beginLayerContent(textLayer));
@@ -102,7 +108,7 @@ import type {
 ### Building an Outline
 
 ```ts
-const outline = doc.createOutlineTree();   // returns PdfOutlineTree
+const outline = doc.getOutlines();   // returns (and lazily creates) the PdfOutlineTree
 
 // Top-level item — navigate to page 0, fit whole page
 const ch1 = outline.addItem('Chapter 1', {
@@ -195,7 +201,7 @@ import type { WatermarkOptions } from 'modern-pdf-lib';
 ### addWatermark — All Pages
 
 ```ts
-await addWatermark(doc, {
+addWatermark(doc, {   // synchronous — mutates every page
   text:     'CONFIDENTIAL',
   fontSize: 60,
   color:    { r: 0.8, g: 0.1, b: 0.1 },
@@ -257,27 +263,36 @@ Embed arbitrary files within a PDF document. Embedded files are stored as `/Embe
 ### Imports
 
 ```ts
-import {
-  attachFile,
-  getAttachments,
-  removeAttachment,
-} from 'modern-pdf-lib';
+import { attachFile, getAttachments, registerEmbeddedFile } from 'modern-pdf-lib';
 
 import type { EmbeddedFile } from 'modern-pdf-lib';
 ```
 
 ### Attaching a File
 
+The document method takes positional arguments:
+
 ```ts
 const csvData = new TextEncoder().encode('name,value\nfoo,1\nbar,2');
 
-doc.attachFile({
+doc.attachFile('data.csv', csvData, 'text/csv', {
+  description: 'Source data for Figure 3',
+});
+```
+
+The standalone function takes the registry and a full `EmbeddedFile`
+descriptor (including dates and the PDF 2.0 `/AFRelationship`) and returns
+the filespec `PdfRef`:
+
+```ts
+const filespecRef = attachFile(doc.getRegistry(), {
   name:             'data.csv',
   data:             csvData,
   mimeType:         'text/csv',
   description:      'Source data for Figure 3',
   creationDate:     new Date('2025-01-01'),
   modificationDate: new Date(),
+  relationship:     'Data',   // PDF 2.0 /AFRelationship
 });
 ```
 
@@ -302,6 +317,8 @@ interface EmbeddedFile {
   description?:      string;
   creationDate?:     Date;
   modificationDate?: Date;
+  /** PDF 2.0 /AFRelationship: 'Source' | 'Data' | 'Alternative' | … (default 'Unspecified'). */
+  relationship?:     string;
 }
 ```
 
@@ -317,6 +334,7 @@ Extract text content from parsed content streams, with optional position trackin
 
 ```ts
 import {
+  parseContentStream,
   extractText,
   extractTextWithPositions,
 } from 'modern-pdf-lib';
@@ -327,18 +345,22 @@ import type { TextItem } from 'modern-pdf-lib';
 ### Plain Text Extraction
 
 ```ts
-const operators = page.parseContentStream();
-const resources = page.getResources();
+const page      = doc.getPage(0);
+const operators = parseContentStream(page.getContentStream());
 
-const text = extractText(operators, resources);
+const text = extractText(operators);
 console.log(text);
 // "Hello, world!\nThis is the second line."
 ```
 
+`extractText(operators, resources?, options?)` optionally takes the page's
+`/Resources` dictionary to resolve font encodings and `/ToUnicode` CMaps
+for CID fonts.
+
 ### Position-Aware Extraction
 
 ```ts
-const items: TextItem[] = extractTextWithPositions(operators, resources);
+const items: TextItem[] = extractTextWithPositions(operators);
 
 for (const item of items) {
   console.log(
@@ -389,19 +411,24 @@ An incremental save appends only modified or new objects to the end of the origi
 ### Usage
 
 ```ts
-import { saveIncremental } from 'modern-pdf-lib';
+import { loadPdf, saveDocumentIncremental } from 'modern-pdf-lib';
 
 const originalBytes = await readFile('signed.pdf');
-const doc = await PdfDocument.load(originalBytes);
+const doc = await loadPdf(originalBytes);
 
 // Make non-destructive changes (annotations, metadata)
 const page = doc.getPage(0);
-page.addAnnotation(/* ... */);
+page.addAnnotation(/* type, options */);
 
-const result = await saveIncremental(doc, originalBytes);
-// result.bytes       — complete updated PDF (original + appended section)
+const result = await saveDocumentIncremental(originalBytes, doc);
+// result.bytes         — complete updated PDF (original + appended section)
 // result.newXrefOffset — byte offset of the new cross-reference section
 ```
+
+For signature-aware workflows, `saveIncrementalWithSignaturePreservation()`
+keeps existing signature byte ranges intact; the lower-level
+`saveIncremental(originalBytes, registry, structure, changedObjects)` is
+also exported for direct control.
 
 ```ts
 interface IncrementalSaveResult {
@@ -422,50 +449,51 @@ The output PDF structure is:
 
 ---
 
-## 60+ PDF Operators
+## 80+ PDF Operators
 
-For direct content-stream manipulation, `modern-pdf-lib` exports every standard PDF operator as a typed function, plus the `PDFOperator` base class for building custom operators.
+For direct content-stream manipulation, `modern-pdf-lib` exports every standard PDF operator as a typed function returning its serialized content-stream text, plus the `PDFOperator` class for building custom operators. Path/state/text operator functions carry an `Op` suffix to avoid clashing with the high-level drawing API.
 
 ### Imports
 
 ```ts
 import {
-  pushGraphicsState,    // alias: q
-  popGraphicsState,     // alias: Q
-  concatMatrix,         // cm
-  moveTo,               // m
-  lineTo,               // l
-  curveTo,              // c
-  closePath,            // h
-  rectangle,            // re
-  stroke,               // S
-  fill,                 // f
-  fillAndStroke,        // B
-  setLineWidth,         // w
-  setLineCap,           // J
-  setLineJoin,          // j
-  setDashPattern,       // d
-  setMiterLimit,        // M
-  setFlatness,          // i
-  beginText,            // BT
-  endText,              // ET
-  setFont,              // Tf
-  moveText,             // Td
-  showText,             // Tj
-  showTextAdjusted,     // TJ
-  setCharSpacing,       // Tc
-  setWordSpacing,       // Tw
-  setTextScale,         // Tz
-  setLeading,           // TL
-  setTextRenderMode,    // Tr
-  setTextRise,          // Ts
-  setTextMatrix,        // Tm
-  nextLine,             // T*
-  setFillingColor,      // sc / rg / k (depending on colour space)
-  setStrokingColor,     // SC / RG / K
-  setFillingColorSpace, // cs
-  setStrokingColorSpace,// CS
-  paintXObject,         // Do
+  pushGraphicsState,      // q   (alias of saveState)
+  popGraphicsState,       // Q   (alias of restoreState)
+  concatMatrix,           // cm
+  moveToOp,               // m
+  lineToOp,               // l
+  curveToOp,              // c
+  closePathOp,            // h
+  rectangleOp,            // re
+  strokeOp,               // S
+  fillOp,                 // f
+  fillAndStrokeOp,        // B
+  endPathOp,              // n
+  clipOp,                 // W
+  setLineWidthOp,         // w
+  setLineCapOp,           // J
+  setLineJoinOp,          // j
+  setDashPatternOp,       // d
+  setMiterLimit,          // M
+  setFlatness,            // i
+  beginText,              // BT
+  endText,                // ET
+  setFontOp,              // Tf
+  moveTextOp,             // Td
+  showTextOp,             // Tj
+  showTextArray,          // TJ
+  setCharacterSpacingOp,  // Tc
+  setWordSpacingOp,       // Tw
+  setLeadingOp,           // TL
+  setTextRenderingModeOp, // Tr
+  setTextRiseOp,          // Ts
+  setTextMatrixOp,        // Tm
+  nextLineOp,             // T*
+  setFillingColor,        // sc / rg / k (depending on colour space)
+  setStrokingColor,       // SC / RG / K
+  setColorSpace,          // cs
+  setStrokeColorSpace,    // CS
+  drawXObject,            // Do
   // ... and 40+ more
 } from 'modern-pdf-lib';
 
@@ -474,70 +502,72 @@ import { PDFOperator } from 'modern-pdf-lib';
 
 ### Custom Operator Example
 
+`PDFOperator` has a private constructor — build instances with the
+`PDFOperator.of(name, ...operands)` factory. `toString()` serializes to
+content-stream syntax:
+
 ```ts
 import { PDFOperator } from 'modern-pdf-lib';
 
-class SetHalftone extends PDFOperator {
-  constructor(private readonly halftoneRef: PdfRef) {
-    super();
-  }
-  toString(): string {
-    return `${this.halftoneRef} sh\n`;
-  }
-}
+const setHalftone = PDFOperator.of('sh', '/H1');
+setHalftone.toString(); // "/H1 sh\n"
 ```
 
 ### Low-Level Drawing
+
+Each operator function returns a string; concatenate them and append with
+`page.pushOperators()`:
 
 ```ts
 import {
   pushGraphicsState,
   popGraphicsState,
-  moveTo, lineTo, closePath, stroke,
-  setLineWidth, setStrokingColor,
+  moveToOp, lineToOp, closePathOp, strokeOp,
+  setLineWidthOp, setStrokingColor,
 } from 'modern-pdf-lib';
 
 page.pushOperators([
   pushGraphicsState(),
   setStrokingColor(1, 0, 0),      // red
-  setLineWidth(2),
-  moveTo(72, 700),
-  lineTo(500, 700),
-  lineTo(500, 100),
-  closePath(),
-  stroke(),
+  setLineWidthOp(2),
+  moveToOp(72, 700),
+  lineToOp(500, 700),
+  lineToOp(500, 100),
+  closePathOp(),
+  strokeOp(),
   popGraphicsState(),
 ].join(''));
 ```
 
-### Operator Aliases
+### Operator Reference
 
-| Alias | Operator | Function |
+| Function | Operator | Purpose |
 |-------|----------|---------|
-| `pushGraphicsState` | `q` | Save current graphics state |
-| `popGraphicsState` | `Q` | Restore last saved graphics state |
+| `pushGraphicsState` / `saveState` | `q` | Save current graphics state |
+| `popGraphicsState` / `restoreState` | `Q` | Restore last saved graphics state |
 | `concatMatrix` | `cm` | Modify current transformation matrix |
-| `moveTo` | `m` | Start new subpath |
-| `lineTo` | `l` | Append straight-line segment |
-| `curveTo` | `c` | Append cubic Bézier curve |
-| `closePath` | `h` | Close current subpath |
-| `rectangle` | `re` | Append rectangle |
-| `stroke` | `S` | Stroke path |
-| `fill` | `f` | Fill path (nonzero winding) |
-| `fillAndStroke` | `B` | Fill and stroke path |
-| `endPath` | `n` | End path without painting |
-| `clip` | `W` | Intersect current clip path |
-| `setLineWidth` | `w` | Set line width |
-| `setLineCap` | `J` | Set line cap style |
-| `setLineJoin` | `j` | Set line join style |
-| `setDashPattern` | `d` | Set dash pattern |
+| `moveToOp` | `m` | Start new subpath |
+| `lineToOp` | `l` | Append straight-line segment |
+| `curveToOp` | `c` | Append cubic Bézier curve |
+| `closePathOp` | `h` | Close current subpath |
+| `rectangleOp` | `re` | Append rectangle |
+| `strokeOp` | `S` | Stroke path |
+| `fillOp` | `f` | Fill path (nonzero winding) |
+| `fillEvenOdd` | `f*` | Fill path (even-odd rule) |
+| `fillAndStrokeOp` | `B` | Fill and stroke path |
+| `endPathOp` | `n` | End path without painting |
+| `clipOp` | `W` | Intersect current clip path |
+| `setLineWidthOp` | `w` | Set line width |
+| `setLineCapOp` | `J` | Set line cap style |
+| `setLineJoinOp` | `j` | Set line join style |
+| `setDashPatternOp` | `d` | Set dash pattern |
 | `beginText` | `BT` | Begin text object |
 | `endText` | `ET` | End text object |
-| `setFont` | `Tf` | Set font and size |
-| `moveText` | `Td` | Move text position |
-| `showText` | `Tj` | Show text string |
-| `showTextAdjusted` | `TJ` | Show text with individual glyph positioning |
-| `nextLine` | `T*` | Move to start of next line |
-| `paintXObject` | `Do` | Paint form XObject or image |
+| `setFontOp` | `Tf` | Set font and size |
+| `moveTextOp` | `Td` | Move text position |
+| `showTextOp` | `Tj` | Show text string |
+| `showTextArray` | `TJ` | Show text with individual glyph positioning |
+| `nextLineOp` | `T*` | Move to start of next line |
+| `drawXObject` | `Do` | Paint form XObject or image |
 
 Full operator reference: [ISO 32000-1:2008 Annex A](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf).

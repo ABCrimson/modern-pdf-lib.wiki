@@ -1,6 +1,6 @@
 # Accessibility
 
-**modern-pdf-lib v0.15.1** — Tagged PDF, structure trees, and PDF/UA compliance.
+**modern-pdf-lib v0.40.2** — Tagged PDF, structure trees, and PDF/UA compliance.
 
 ---
 
@@ -318,4 +318,52 @@ PDF/UA-1 (ISO 14289-1) imposes additional requirements beyond a structure tree. 
 6. Embed all fonts (no standard 14 shortcuts)
 7. Set `Marked: true` in the document's `/MarkInfo` dictionary (done automatically by `createStructureTree`)
 
-See also: [PDF-A Compliance](./PDF-A-Compliance.md) for archival requirements that often accompany PDF/UA.
+---
+
+## PDF/UA Validation, Enforcement, and Auto-Tagging
+
+Beyond the heuristic checker above, the library ships formal PDF/UA
+validators and helpers (added across the 0.31.x releases):
+
+```ts
+import {
+  validatePdfUa,     // (doc, level = 'UA1') → PdfUaValidationResult
+  validatePdfUa2,    // (doc) → PdfUa2Result — PDF/UA-2 (ISO 14289-2, PDF 2.0)
+  enforcePdfUa,      // (doc) → PdfUaEnforcementResult — auto-fixes what it can
+  autoTagPage,       // (doc, pageIndex, options?) → AutoTagResult — heuristic tagging
+} from 'modern-pdf-lib';
+
+const ua1 = validatePdfUa(doc);           // or validatePdfUa(doc, 'UA1')
+const ua2 = validatePdfUa2(doc);
+
+// Auto-fix: sets a default /Lang, /MarkInfo, viewer preferences, etc.
+const { fixed } = enforcePdfUa(doc);
+
+// Heuristically tag an untagged page (headings inferred from font size)
+const result = autoTagPage(doc, 0);
+```
+
+### High-Level Tagging Helpers
+
+Structure elements can be created directly on the tree, or with typed
+helpers that enforce correct nesting:
+
+```ts
+import {
+  tagHeading, tagParagraph, tagFigure, tagLink,
+  tagTable, tagTableRow, tagTableHeaderCell, tagTableDataCell,
+  tagList, tagListItem,
+} from 'modern-pdf-lib';
+
+const tree = doc.createStructureTree();
+
+const h1 = tagHeading(tree, null, 1, { title: 'Report' });   // H1
+const p  = tagParagraph(tree, null, {});                     // P
+
+const table = tagTable(tree, null, {});
+const row   = tagTableRow(tree, table, {});
+tagTableHeaderCell(tree, row, {});                           // TH
+tagTableDataCell(tree, row, {});                             // TD
+```
+
+See also: [[PDF-A Compliance]] for archival requirements that often accompany PDF/UA.

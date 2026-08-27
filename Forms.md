@@ -1,6 +1,6 @@
 # Forms
 
-**modern-pdf-lib v0.15.1**
+**modern-pdf-lib v0.40.2**
 
 `modern-pdf-lib` provides a complete AcroForm API. You can read, fill, create,
 and flatten PDF interactive forms. All seven AcroForm field types from the PDF
@@ -159,17 +159,14 @@ dropdown.select('Canada');
 
 ### `addToPage()`
 
-Individual field instances can also be placed on a page after creation using
-`addToPage()`:
+`addToPage(page)` registers the field's widget annotation on a page — the
+widget rectangle is the one given at creation time:
 
 ```ts
 const field = form.createTextField('notes', 0, [50, 500, 400, 560]);
 field.setMultiline(true);
-field.addToPage(doc.getPage(1), { x: 50, y: 300, width: 400, height: 60 });
+field.addToPage(doc.getPage(0));
 ```
-
-This places an additional widget annotation for the same logical field on
-page 1 (one field, multiple widgets — valid per the PDF specification).
 
 ---
 
@@ -177,35 +174,36 @@ page 1 (one field, multiple widgets — valid per the PDF specification).
 
 By default, `modern-pdf-lib` generates standard appearance streams for all
 field types using the font and size from the field's `/DA` (default appearance)
-string. You can override this with a custom appearance provider.
+string (`field.generateAppearance()` does this on demand, and `flatten()` /
+`save()` call it automatically).
+
+The per-type appearance generators are also exported directly, so you can
+build a custom `/AP /N` stream from typed options:
+
+```ts
+import { generateTextAppearance, generateCheckboxAppearance } from 'modern-pdf-lib';
+import type { TextAppearanceOptions } from 'modern-pdf-lib';
+
+const stream = generateTextAppearance({
+  value: 'Jane Doe',
+  rect: [50, 700, 250, 720],
+  fontName: 'Helv',
+  fontSize: 0,        // 0 = auto-size to fit
+  alignment: 0,       // 0 = left, 1 = center, 2 = right
+});
+// stream is a PdfStream — assign it as the widget's /AP /N entry
+```
+
+`AppearanceProviderFor<T>` is a type alias keyed by the field-type string,
+for typing your own generator functions:
 
 ```ts
 import type { AppearanceProviderFor } from 'modern-pdf-lib';
-import type { PdfTextField } from 'modern-pdf-lib';
 
-const myProvider: AppearanceProviderFor<PdfTextField> = (field, widget, doc) => {
-  // widget is the PdfDict for the widget annotation
-  // Return an array of PDF content stream operators as strings, or
-  // return undefined to fall back to the default appearance.
-  const text = field.getText() ?? '';
-  return [
-    'q',
-    '0.9 0.9 0.9 rg',          // light grey background
-    `0 0 ${widget.width} ${widget.height} re f`,
-    'Q',
-    `BT /Helv 11 Tf 0 g 4 4 Td (${text}) Tj ET`,
-  ];
+const myTextProvider: AppearanceProviderFor<'text'> = (opts) => {
+  // opts: TextAppearanceOptions — return a PdfStream
+  return generateTextAppearance({ ...opts, fontName: 'Cour' });
 };
-
-// Apply the provider
-form.getTextField('notes').setAppearanceProvider(myProvider);
-```
-
-`AppearanceProviderFor<T>` is a generic type alias:
-
-```ts
-type AppearanceProviderFor<T extends PdfField> =
-  (field: T, widget: PdfDict, doc: PdfDocument) => string[] | undefined;
 ```
 
 ---
@@ -303,5 +301,45 @@ After `deleteXFA()`, the document behaves as a standard AcroForm document.
 | `enableExporting()` | Clear `NoExport` flag |
 | `disableExporting()` | Set `NoExport` flag |
 | `generateAppearance()` | Force appearance stream regeneration |
-| `addToPage(page, rect)` | Add a widget annotation to a page |
+| `addToPage(page)` | Register the field's widget annotation on a page |
 | `setValue(v)` | Generic setter (string or boolean) |
+
+---
+
+## JSON Schema → AcroForm (0.40)
+
+`buildFormFromJsonSchema()` generates a complete fillable document from a
+JSON-Schema-like description — one widget per property, with labels, layout,
+and required-field flags:
+
+```ts
+import { buildFormFromJsonSchema } from 'modern-pdf-lib';
+
+const { doc, fields } = buildFormFromJsonSchema({
+  title: 'Contact Form',
+  type: 'object',
+  required: ['name'],
+  properties: {
+    name:    { type: 'string',  title: 'Full name' },
+    agree:   { type: 'boolean', title: 'I agree to the terms' },
+    country: { type: 'string',  enum: ['Canada', 'France', 'Japan'] },
+  },
+});
+
+const bytes = await doc.save();
+```
+
+`string` properties become text fields, `boolean` becomes a checkbox, and
+`enum` becomes a dropdown. See `SchemaFormOptions` for page size, margins,
+and field-height control.
+
+---
+
+## Form JavaScript (sandboxed)
+
+Acrobat form scripts (`AFNumber_Format`, `AFDate_FormatEx`, custom
+calculation scripts) can be evaluated in a sandbox — no `eval`, no host
+access — so calculated fields update when filling programmatically. The
+evaluator lives in `src/form/jsEvaluator.ts` / `scriptSandbox.ts`, with
+`AFNumber_Format`, `AFDate_FormatEx`, and `AFSpecial_Format` helpers
+exported at the package root.

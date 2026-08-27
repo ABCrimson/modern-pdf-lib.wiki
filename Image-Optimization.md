@@ -1,6 +1,6 @@
 # Image Optimization
 
-**modern-pdf-lib v0.15.1**
+**modern-pdf-lib v0.40.2**
 
 Reduce PDF file sizes by recompressing, deduplicating, and downscaling images — the single largest contributor to bloated PDFs.
 

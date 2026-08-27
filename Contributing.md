@@ -6,7 +6,7 @@ Thank you for your interest in contributing to **modern-pdf-lib**. This guide co
 
 ## Development Setup
 
-**Prerequisites:** Node.js >=25.7, npm 10+. Rust and `wasm-pack` are only required if you intend to work on the WASM modules.
+**Prerequisites:** Node.js >=26.4, npm 10+. Rust and `wasm-pack` are only required if you intend to work on the WASM modules.
 
 ```sh
 git clone https://github.com/ABCrimson/modern-pdf-lib.git
@@ -20,7 +20,7 @@ After installation, run the full test suite to verify your environment:
 npm test
 ```
 
-All 2,243 tests should pass before you begin making changes.
+All 6,969 tests should pass before you begin making changes.
 
 ---
 
@@ -28,11 +28,12 @@ All 2,243 tests should pass before you begin making changes.
 
 | Script | Purpose |
 |---|---|
-| `npm test` | Run 2,243 unit tests (Vitest) |
-| `npm run typecheck` | TypeScript 6.0 strict checking |
-| `npm run build` | Build ESM + CJS bundles (tsdown) |
+| `npm test` | Run 6,969 unit + integration tests (Vitest) |
+| `npm run typecheck` | TypeScript 7.0 strict checking |
+| `npm run build` | Build ESM + CJS bundles (tsdown) + dist smoke test |
 | `npm run build:wasm` | Build Rust WASM modules (requires Rust + wasm-pack) |
-| `npm run lint` | ESLint |
+| `npm run lint` | oxlint (type-aware) |
+| `npm run format` | Prettier |
 | `npm run docs:dev` | VitePress dev server |
 | `npm run docs:api` | Regenerate TypeDoc API reference |
 | `npm run test:e2e` | Playwright browser tests (requires Chromium) |
@@ -46,7 +47,7 @@ The project has three distinct test layers. All are expected to pass on every pu
 
 ### TypeScript Unit Tests
 
-- **2,243 tests** across **103 suites**, written in TypeScript and run via [Vitest](https://vitest.dev/).
+- **6,969 tests** across **323 suites**, written in TypeScript and run via [Vitest](https://vitest.dev/).
 - Tests live under `tests/unit/` and are co-organized with the source structure.
 
 ```sh
@@ -61,15 +62,16 @@ npx vitest run tests/unit/core/pdfDocument.test.ts
 
 ### Rust WASM Unit Tests
 
-There are **157 Rust unit tests** covering the five WASM modules:
+There are **61 Rust unit tests** covering the six WASM modules:
 
 | Module | Location | Tests |
 |---|---|---|
-| TTF font subsetting | `src/wasm/ttf/` | 32 |
-| PNG image encoding | `src/wasm/png/` | 30 |
-| Text shaping | `src/wasm/shaping/` | 31 |
-| libdeflate | `src/wasm/libdeflate/` | 27 |
-| JBIG2 | `src/wasm/jbig2/` | 37 |
+| JBIG2 | `src/wasm/jbig2/` | 15 |
+| JPEG | `src/wasm/jpeg/` | 14 |
+| TTF font subsetting | `src/wasm/ttf/` | 10 |
+| Text shaping | `src/wasm/shaping/` | 9 |
+| PNG image decoding | `src/wasm/png/` | 8 |
+| libdeflate | `src/wasm/libdeflate/` | 5 |
 
 To run Rust tests, `cd` into each module directory and run:
 
@@ -103,7 +105,7 @@ The library targets every modern JS runtime: Node, Deno, Bun, Cloudflare Workers
 - Use `Uint8Array` for all binary data.
 - Use the `TextEncoder` / `TextDecoder` Web APIs for string encoding.
 
-### TypeScript 6.0 Strict — No `any`
+### TypeScript 7.0 Strict — No `any`
 
 The entire codebase compiles under `strict: true` with no `any` types. Run `npm run typecheck` before pushing; the CI gate will catch violations.
 
@@ -120,7 +122,7 @@ Every WASM-accelerated feature (font subsetting, text shaping, PNG encoding) mus
 
 ### Formatting and Linting
 
-The project uses **ESLint** and **Prettier**. Run `npm run lint` before submitting. If your editor supports it, enable format-on-save with the project `.prettierrc` so diffs stay clean.
+The project uses **oxlint** (type-aware) and **Prettier**. Run `npm run lint` and `npm run format:check` before submitting. If your editor supports it, enable format-on-save so diffs stay clean.
 
 ---
 
@@ -148,9 +150,9 @@ For a detailed walkthrough of the module structure, parsing pipeline, rendering 
 
 When filing a bug, please include:
 
-- The version of modern-pdf-lib (`v0.15.1` or the commit SHA).
+- The version of modern-pdf-lib (`v0.40.2` or the commit SHA).
 - A minimal reproducible script or PDF file.
-- The runtime and version (e.g. Node 25.7.0, Chrome 132, Cloudflare Workers).
+- The runtime and version (e.g. Node 26.4.0, Chrome 132, Cloudflare Workers).
 - The full error message and stack trace if applicable.
 
 Feature requests are welcome as GitHub Discussions before a formal issue or PR is opened, so the design can be validated early.

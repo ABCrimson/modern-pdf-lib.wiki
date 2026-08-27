@@ -1,6 +1,6 @@
 # Architecture
 
-**modern-pdf-lib v0.15.1** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
+**modern-pdf-lib v0.40.2** — a runtime-universal PDF engine for Node.js, Deno, Bun, Cloudflare Workers, and browsers.
 
 ---
 
@@ -19,170 +19,105 @@
 
 ```
 src/
-├── index.ts                   Public barrel — all exported symbols
+├── index.ts                   Public barrel — 721 exported symbols
+├── browser.ts / create.ts / parse.ts / forms.ts   Subpath entry points
 │
 ├── core/                      PDF document model, objects, writer, pages
 │   ├── pdfObjects.ts          PdfObjectRegistry + all 9 PDF object types
 │   ├── pdfDocument.ts         PdfDocument — the primary user-facing API
+│   ├── pdfDocumentBuilder.ts  Fluent builder API
 │   ├── pdfPage.ts             PdfPage — drawing API, page boxes, defaults
 │   ├── pdfCatalog.ts          Page tree builder, catalog, /Info dictionary
-│   ├── pdfWriter.ts           Binary serializer → Uint8Array (PDF 1.7)
+│   ├── pdfWriter.ts           Binary serializer → Uint8Array
 │   ├── pdfStream.ts           Stream writer with compression hooks
-│   ├── pdfEmbed.ts            Form XObjects — embed page as reusable graphic
 │   ├── documentMerge.ts       mergePdfs, splitPdf, copyPages
-│   ├── embeddedFiles.ts       File attachments and name trees
-│   ├── watermark.ts           Watermark overlay helpers
-│   ├── redaction.ts           Mark-for-redaction + apply pass
 │   ├── incrementalWriter.ts   Incremental update (append-only saves)
 │   ├── linearization.ts       PDF linearization (fast web view)
-│   ├── layout.ts              Text layout helpers (multiline, combed, size)
-│   ├── enums.ts               LineCapStyle, LineJoinStyle, TextAlignment, …
+│   ├── patterns.ts / meshShading.ts / shadingFunction.ts   Gradients & patterns
+│   ├── softMask.ts / imageMask.ts   PDF 2.0 soft masks, stencil/color-key masks
+│   ├── documentParts.ts / pieceInfo.ts / requirements.ts   PDF 2.0 structures
+│   ├── watermark.ts / redaction.ts / embeddedFiles.ts / pageLabels.ts …
 │   └── operators/             60+ PDF content-stream operator functions
-│       ├── index.ts           Barrel + PDFOperator class
-│       ├── graphics.ts        Path, transform, clip operators
-│       ├── text.ts            Text begin/end/show operators
-│       ├── image.ts           Image placement operators
-│       ├── color.ts           Fill/stroke color operators
-│       └── state.ts           Graphics state push/pop, line width, etc.
 │
 ├── parser/                    PDF loading, text extraction, content streams
-│   ├── index.ts               Public barrel (loadPdf, extractText, …)
 │   ├── documentParser.ts      Top-level loadPdf orchestrator
 │   ├── lexer.ts               Byte-level tokenizer (no string conversion)
 │   ├── objectParser.ts        Recursive-descent token → PdfObject parser
-│   ├── xrefParser.ts          Traditional xref tables + xref streams (PDF 1.5)
+│   ├── xrefParser.ts          Traditional xref tables + xref streams
+│   ├── streamingParser.ts     Incremental/streaming parse for huge files
 │   ├── contentStreamParser.ts Content stream → operator/operand pairs
 │   ├── textExtractor.ts       Text extraction with glyph position tracking
+│   ├── textSearch.ts / textReconstruct.ts / tableExtract.ts
 │   ├── streamDecode.ts        FlateDecode / LZW / ASCII85 / ASCIIHex / DCT
-│   ├── ccittDecode.ts         CCITT Group 3/4 fax decompression
-│   └── jbig2Decode.ts         JBIG2 monochrome image decompression
+│   ├── ccittDecode.ts / jbig2Decode.ts
+│   └── jpeg2000*.ts           Full JPXDecode (JP2 + J2K) decoder
+│
+├── render/                    Rendering & rasterization (0.29+)
+│   ├── interpreter.ts         Content stream → display list state machine
+│   ├── rasterizer.ts          Pure-JS scanline renderer → RGBA → PNG
+│   ├── canvas.ts              Canvas / OffscreenCanvas adapter
+│   ├── thumbnail.ts / tiles.ts / diff.ts (SSIM visual diff)
+│   ├── imageExtract.ts / fontExtract.ts
+│   ├── ocr.ts                 Pluggable OCR engine + searchable overlay
+│   └── redactContent.ts       True content-removal redaction
 │
 ├── form/                      AcroForm fields (7 types) + appearances
-│   ├── index.ts               Barrel
-│   ├── pdfForm.ts             PdfForm — field tree, fill, flatten
-│   ├── pdfField.ts            PdfField base class + FieldFlags bitmask
-│   ├── fieldAppearance.ts     AppearanceProviderFor<T> type + renderers
-│   └── fields/
-│       ├── textField.ts       PdfTextField
-│       ├── checkboxField.ts   PdfCheckboxField
-│       ├── radioGroup.ts      PdfRadioGroup
-│       ├── dropdownField.ts   PdfDropdownField
-│       ├── listboxField.ts    PdfListboxField
-│       ├── buttonField.ts     PdfButtonField (push button)
-│       └── signatureField.ts  PdfSignatureField
+│   ├── pdfForm.ts / pdfField.ts / fieldAppearance.ts / fields/
+│   ├── jsEvaluator.ts / scriptSandbox.ts   Sandboxed form JavaScript
+│   ├── fieldValidation.ts / calculationOrder.ts / formFlatten.ts
+│   └── schemaForm.ts          JSON Schema → AcroForm generation (0.40)
 │
 ├── annotation/                18 annotation types + appearance generators
-│   ├── index.ts               Barrel
-│   ├── pdfAnnotation.ts       PdfAnnotation base class + AnnotationType union
-│   ├── appearanceGenerator.ts Appearance stream builders for each type
-│   └── types/
-│       ├── textAnnotation.ts      Sticky note
-│       ├── linkAnnotation.ts      Hyperlink / action
-│       ├── freeTextAnnotation.ts  Callout / typewriter
-│       ├── markupAnnotations.ts   Highlight, Underline, Squiggly, StrikeOut
-│       ├── shapeAnnotations.ts    Line, Square, Circle, Polygon, PolyLine
-│       ├── stampAnnotation.ts     Rubber stamp
-│       ├── inkAnnotation.ts       Freehand ink
-│       └── redactAnnotation.ts    Redaction annotation (pre-apply)
+├── accessibility/             Structure tree, PDF/UA-1 + PDF/UA-2, auto-tagging
+│   ├── structureTree.ts / markedContent.ts / namespaces.ts
+│   ├── pdfUaValidator.ts / pdfUa2.ts / accessibilityChecker.ts
+│   └── taggingHelpers.ts / autoTag.ts
 │
-├── accessibility/             Structure tree, marked content, PDF/UA
-│   ├── index.ts               Barrel
-│   ├── structureTree.ts       PdfStructureTree + PdfStructureElement
-│   ├── markedContent.ts       MCID tracking, BDC/EMC operators
-│   └── accessibilityChecker.ts  checkAccessibility → AccessibilityIssue[]
+├── compliance/                PDF/A, PDF/X, e-invoicing
+│   ├── pdfA.ts                validatePdfA, enforcePdfA (1a–3u)
+│   ├── pdfA4.ts / pdfX6.ts / pdfVT.ts / rasterProfile.ts
+│   ├── facturX.ts / xRechnung.ts / eInvoiceValidate.ts / ciiReader.ts
+│   ├── xmpGenerator.ts / xmpValidator.ts / validationReport.ts (SARIF)
+│   └── outputIntent.ts / afAttach.ts / transparencyFlattener.ts …
 │
-├── compliance/                PDF/A validation and enforcement
-│   ├── index.ts               Barrel
-│   └── pdfA.ts                validatePdfA, enforcePdfA (PDF/A-1b, 2b, 3b)
+├── signature/                 Digital signatures (PKCS#7 / CMS)
+│   ├── pkcs7.ts / signatureHandler.ts / signatureVerifier.ts
+│   ├── chainValidator.ts / certPathBuilder.ts / certPolicy.ts
+│   ├── crl.ts / ocsp.ts / deltaCrl.ts / revocationCache.ts
+│   ├── ltvEmbed.ts / docTimeStamp.ts / cadesAttributes.ts (PAdES)
+│   ├── mdpPolicy.ts / fieldLock.ts / counterSignature.ts
+│   └── incrementalSave.ts / multiSignatureValidator.ts …
 │
-├── signature/                 PKCS#7 signatures, timestamps, verification
-│   ├── index.ts               Barrel
-│   ├── pkcs7.ts               DER-encoded PKCS#7 / CMS SignedData builder
-│   ├── signatureHandler.ts    signPdf, getSignatures
-│   ├── signatureVerifier.ts   verifySignatures → SignatureVerificationResult
-│   ├── timestamp.ts           RFC 3161 timestamp token embedding
-│   └── byteRange.ts           /ByteRange calculation for signature fields
-│
-├── crypto/                    AES-256, RC4, MD5, SHA-256/384/512
-│   ├── index.ts               Barrel
-│   ├── encryptionHandler.ts   Standard security handler (V1–V5, R2–R6)
-│   ├── aes.ts                 AES-CBC pure-JS (128 / 256 bit)
-│   ├── rc4.ts                 RC4 stream cipher (40 / 128 bit)
-│   ├── md5.ts                 MD5 digest
-│   ├── sha256.ts              SHA-256 / SHA-384 / SHA-512 digests
-│   ├── keyDerivation.ts       File key derivation, O/U password values
-│   └── permissions.ts         PdfPermissionFlags encoding / decoding
-│
+├── security/                  Threat scanner, sanitizer, redaction verifier,
+│                              encryption inspector
+├── crypto/                    AES-256, RC4, MD5, SHA-256/384/512, key derivation
 ├── compression/               Deflate (fflate + optional WASM)
-│   ├── deflate.ts             Unified interface — auto-selects best engine
-│   ├── fflateAdapter.ts       fflate wrapper (pure-JS, levels 1–9)
-│   └── libdeflateWasm.ts      libdeflate WASM wrapper (levels 1–12)
 │
 ├── assets/
-│   ├── font/
-│   │   ├── fontMetrics.ts     Parse cmap, hmtx, head, hhea, OS/2 tables
-│   │   ├── fontEmbed.ts       TTF/OTF → Type0 CIDFont embedding pipeline
-│   │   ├── fontSubset.ts      Glyph subset + ToUnicode CMap builder
-│   │   ├── textShaper.ts      Kerning / ligature shaping (JS + WASM)
-│   │   ├── cffEmbed.ts        CFF (OTF) table extraction
-│   │   ├── otfDetect.ts       isOpenTypeCFF / isTrueType detection
-│   │   └── standardFonts.ts   Standard 14 font metrics + AFM data
-│   ├── image/
-│   │   ├── jpegEmbed.ts       JPEG embedding (raw bytes passthrough)
-│   │   ├── pngEmbed.ts        PNG decode → raw pixel data embedding
-│   │   ├── imageOptimize.ts   Pre-save image optimization hooks
-│   │   ├── imageExtract.ts    Extract image XObjects from parsed PDFs
-│   │   ├── batchOptimize.ts   optimizeAllImages() — batch recompression
-│   │   ├── deduplicateImages.ts  FNV-1a hash deduplication
-│   │   ├── grayscaleDetect.ts    RGB→gray detection + conversion
-│   │   └── dpiAnalyze.ts      DPI computation + downscale targets
-│   └── svg/
-│       ├── index.ts
-│       ├── svgParser.ts       SVG element + attribute parsing
-│       └── svgToPdf.ts        SVG path / shape → PDF content stream
+│   ├── font/                  Metrics, Type0 embedding, subsetting, shaping
+│   ├── image/                 PNG, JPEG, WebP, TIFF embed + optimization
+│   ├── svg/                   SVG parsing → PDF content streams + filters
+│   ├── vdom/                  Classic VDOM renderer (renderToPdf, createVNode)
+│   └── markdown/              Markdown → PDF
 │
+├── text/                      BiDi (UAX #9) text ordering
+├── color/                     Color conversion + ICC transforms
+├── barcode/                   QR, Code 128/39, EAN, UPC, ITF, PDF417, Data Matrix
+├── layout/                    Tables, headers/footers, Knuth-Plass text layout
+├── jsx/                       JSX runtime + renderJsxToPdf (0.40)
 ├── layers/                    Optional content groups (OCG)
-│   ├── index.ts
-│   └── optionalContent.ts     PdfLayer, PdfLayerManager, BDC/EMC helpers
-│
 ├── outline/                   Bookmarks / document outline
-│   ├── index.ts
-│   └── pdfOutline.ts          PdfOutlineTree, PdfOutlineItem, destinations
-│
 ├── metadata/                  XMP metadata and viewer preferences
-│   ├── index.ts
-│   ├── xmpMetadata.ts         buildXmpMetadata, parseXmpMetadata, createXmpStream
-│   ├── viewerPreferences.ts   ViewerPreferences type + dict builder
-│   └── pdfViewerPreferences.ts  PdfViewerPreferences — 14 getter/setter pairs
+├── batch/                     Batch processing with memory pressure handling
+├── plugins/                   Plugin manager + built-ins
+├── cli/                       npx modern-pdf (optimize command)
 │
-├── cli/                       CLI tools
-│   ├── index.ts               CLI router (npx modern-pdf)
-│   └── optimize.ts            Image optimization command
-│
-├── wasm/                      Rust crate sources (6 modules)
-│   └── loader.ts              Universal WASM loader — all runtimes
-│
-├── runtime/                   Runtime detection and adapters
-│   ├── detect.ts
-│   ├── adapter.ts
-│   ├── browser.ts
-│   ├── node.ts
-│   ├── deno.ts
-│   ├── worker.ts              Cloudflare Workers / workerd
-│   └── bun.ts (implicit)
-│
+├── wasm/                      Rust crate sources (6 modules) + universal loader
+├── runtime/                   Runtime detection, adapters, server helpers,
+│                              worker pool, shared concurrency, memory budget
 ├── types/                     Shared TypeScript type definitions
-│   ├── pdf.ts
-│   └── geometry.ts
-│
-├── utils/                     Internal utilities
-│   ├── pdfValueHelpers.ts     asPDFName, asPDFNumber, asNumber
-│   ├── binary.ts              Byte-level helpers
-│   ├── base64.ts              Base64 encode/decode (no Buffer)
-│   ├── validation.ts          Input validation helpers
-│   └── objectPool.ts          Object pooling for hot-path allocations
-│
-└── errors.ts                  13 typed error classes
+├── utils/                     Internal utilities (binary, base64, validation)
+└── errors.ts                  18 typed error classes
 ```
 
 ---
@@ -411,12 +346,12 @@ All six WASM modules are **strictly optional**. Every code path has a pure-JavaS
 
 | Module name | Rust crate | Replaces | Speedup |
 |---|---|---|---|
-| `libdeflate` | `src/wasm/deflate/` | fflate (JS deflate) | 3–5x compression throughput |
-| `png` | `src/wasm/png/` | pure-JS PNG decode | 2–4x on large images |
-| `ttf` | `src/wasm/ttf/` | JS font metric extraction | 2–3x on font parse |
-| `shaping` | `src/wasm/shaping/` | JS kerning/ligature engine | varies |
-| `jbig2` | `src/wasm/jbig2/` | JBIG2 bilevel image decoding | ~3x (29 KB binary) |
-| `jpeg` | `src/wasm/jpeg/` | JPEG encode/decode for image optimization | ~4x |
+| `libdeflate` | `src/wasm/libdeflate/` | fflate (JS deflate) | ~2x compression throughput |
+| `png` | `src/wasm/png/` | pure-JS PNG decode | ~5x on large images |
+| `ttf` | `src/wasm/ttf/` | JS font parsing & subsetting | ~3x on font parse |
+| `shaping` | `src/wasm/shaping/` | JS kerning/ligature engine | ~10x on complex scripts |
+| `jbig2` | `src/wasm/jbig2/` | JBIG2 bilevel image decoding | ~3x |
+| `jpeg` | `src/wasm/jpeg/` | JPEG encode/decode for image optimization | required for optimization |
 
 ### Fallback chain (deflate example)
 
@@ -451,7 +386,7 @@ Results are cached in a `Map<string, Uint8Array>` for the lifetime of the proces
 Workers have no filesystem access. Provide WASM bytes at startup using bundler imports:
 
 ```typescript
-import deflateWasm from './modern_pdf_deflate_bg.wasm';
+import deflateWasm from './modern_pdf_libdeflate_bg.wasm';
 import { configureWasmLoader } from 'modern-pdf-lib';
 
 configureWasmLoader({
@@ -481,15 +416,20 @@ loadWasmModule('libdeflate')
 
 ### Bundler: tsdown
 
-The project uses [tsdown](https://github.com/sxzz/tsdown) — an esbuild-based bundler designed for TypeScript library authoring.
+The project uses [tsdown](https://github.com/rolldown/tsdown) — a Rolldown-based bundler designed for TypeScript library authoring.
 
 ```typescript
-// tsdown.config.ts
-export default defineConfig({
-  entry: ['src/index.ts', 'src/cli/index.ts'],
+// tsdown.config.ts (simplified)
+const shared = {
+  entry: [
+    'src/index.ts',
+    'src/browser.ts',
+    'src/create.ts',
+    'src/parse.ts',
+    'src/forms.ts',
+    'src/cli/index.ts',
+  ],
   format: ['esm', 'cjs'],      // dual-format output
-  dts: true,                   // generate .d.mts + .d.cts
-  clean: true,
   target: 'esnext',
   splitting: true,             // code splitting for shared chunks
   treeshake: true,
@@ -501,7 +441,18 @@ export default defineConfig({
   esbuildOptions: {
     platform: 'neutral',       // no Node/browser assumptions baked in
   },
-});
+};
+
+// Two-pass build: pass 1 emits the value bundle (dts: false), pass 2 emits
+// declarations into dist-types/ (merged back by scripts/finalize-dts.mjs).
+// This works around a rolldown-plugin-dts bug that leaked type-only
+// re-exports into the runtime graph. A post-build smoke test
+// (scripts/smoke-dist.mjs) imports every built entry to guarantee the
+// artifact links.
+export default defineConfig([
+  { ...shared, dts: false, clean: true, outDir: 'dist' },
+  { ...shared, dts: true, clean: true, outDir: 'dist-types' },
+]);
 ```
 
 ### Dual package output
@@ -519,10 +470,16 @@ The `package.json` `exports` map delivers the correct format for each consumer:
         "default": "./dist/index.cjs"
       }
     },
+    "./browser": { "types": "./dist/browser.d.mts", "import": "./dist/browser.mjs" },
+    "./create":  { "...":  "lean create-only entry" },
+    "./parse":   { "...":  "lean parse-only entry" },
+    "./forms":   { "...":  "lean forms-only entry" },
     "./wasm/*": "./dist/wasm/*"
   }
 }
 ```
+
+Subpath entries (`modern-pdf-lib/create`, `/parse`, `/forms`, `/browser`) let server bundles pull in only one slice of the engine. An IIFE build (`dist/modern-pdf-lib.iife.js`, global `ModernPdf`) covers script-tag consumers, and `unpkg`/`jsdelivr` fields point CDNs at `dist/browser.mjs`.
 
 ESM consumers (`import`) get `.mjs` with full static analysis and tree-shaking. CJS consumers (`require`) get `.cjs`. Declaration files are generated in both `.d.mts` (ESM) and `.d.cts` (CJS) variants to avoid the [dual-package hazard](https://nodejs.org/api/packages.html#dual-package-hazard).
 
@@ -530,10 +487,10 @@ ESM consumers (`import`) get `.mjs` with full static analysis and tree-shaking. 
 
 | Setting | Value | Rationale |
 |---|---|---|
-| `typescript` | `6.0.0-dev` | Strict mode; `exactOptionalPropertyTypes` |
-| `target` | `esnext` | `Uint8Array.prototype.toHex`, `Array.prototype.at` |
+| `typescript` | `7.0.2` (native Go port) | Strict mode; `exactOptionalPropertyTypes` |
+| `target` | `ESNext` | `Uint8Array.prototype.toHex`, iterator helpers, … |
 | `module` | `NodeNext` | Native ESM resolution with `.js` extensions |
-| `moduleResolution` | `bundler` | tsdown resolves imports |
+| `moduleResolution` | `NodeNext` | Matches Node's own resolution |
 | `strict` | `true` | Full strict null checks, no implicit any |
 | `noUncheckedIndexedAccess` | `true` | Array/map access returns `T \| undefined` |
 
@@ -543,12 +500,12 @@ ESM consumers (`import`) get `.mjs` with full static analysis and tree-shaking. 
 scripts/build-wasm.sh
     │
     └─ wasm-pack build --target web --release  (for each of 6 crates)
-         ├─ src/wasm/deflate/  → dist/wasm/modern_pdf_deflate_bg.wasm
-         ├─ src/wasm/png/      → dist/wasm/modern_pdf_png_bg.wasm
-         ├─ src/wasm/ttf/      → dist/wasm/modern_pdf_ttf_bg.wasm
-         ├─ src/wasm/shaping/  → dist/wasm/modern_pdf_shaping_bg.wasm
-         ├─ src/wasm/jbig2/    → dist/wasm/modern_pdf_jbig2_bg.wasm
-         └─ src/wasm/jpeg/     → dist/wasm/modern_pdf_jpeg_bg.wasm
+         ├─ src/wasm/libdeflate/ → dist/wasm/libdeflate/modern_pdf_libdeflate_bg.wasm
+         ├─ src/wasm/png/        → dist/wasm/png/modern_pdf_png_bg.wasm
+         ├─ src/wasm/ttf/        → dist/wasm/ttf/modern_pdf_ttf_bg.wasm
+         ├─ src/wasm/shaping/    → dist/wasm/shaping/modern_pdf_shaping_bg.wasm
+         ├─ src/wasm/jbig2/      → dist/wasm/jbig2/modern_pdf_jbig2_bg.wasm
+         └─ src/wasm/jpeg/       → dist/wasm/jpeg/modern_pdf_jpeg_bg.wasm
 ```
 
 WASM files are shipped separately from the JS bundle (`"./wasm/*"` export). This ensures the 0 WASM overhead for consumers who never call `configureWasmLoader`.
@@ -556,16 +513,17 @@ WASM files are shipped separately from the JS bundle (`"./wasm/*"` export). This
 ### Test infrastructure
 
 ```
-vitest 4.1           Unit + integration tests  (2,243 tests, 103 suites)
-playwright 1.59      End-to-end browser tests  (tests/e2e/)
-miniflare 4          Cloudflare Workers tests  (tests/integration/workers/)
+vitest 5 (rc)        Unit + integration tests  (6,969 tests, 323 suites)
+playwright 1.63 (α)  End-to-end browser tests  (tests/e2e/)
+miniflare 5 (α)      Cloudflare Workers tests  (tests/integration/workerRuntime.test.ts)
+cargo test           Rust WASM crate tests     (61 tests across 6 crates)
 ```
 
 ---
 
 ## Error Handling
 
-The library exports 13 typed error classes from `src/errors.ts`, all extending `Error` with a stable `.name` property for programmatic discrimination:
+The library exports 18 typed error classes from `src/errors.ts`, all extending `Error` with a stable `.name` property for programmatic discrimination:
 
 | Error class | Thrown when |
 |---|---|
@@ -581,6 +539,13 @@ The library exports 13 typed error classes from `src/errors.ts`, all extending `
 | `FieldExistsAsNonTerminalError` | Name clash with an intermediate field node |
 | `RichTextFieldReadError` | Reading `/RV` rich-text (not yet supported) |
 | `CombedTextLayoutError` | Text exceeds the combed field's `maxLength` |
-| `ParseError` | Unrecoverable syntax error during PDF parsing |
+| `ExceededMaxLengthError` | Text field value exceeds its declared `/MaxLen` |
+| `InvalidPageSizeError` | Zero/negative/non-finite page dimensions |
+| `InvalidColorError` | Color component out of range |
+| `PluginError` | A plugin fails to initialize or execute |
+| `StreamingParseError` | Unrecoverable error in the streaming parser |
+| `BatchProcessingError` | A batch job fails |
+
+The parser additionally throws `PdfParseError` (from `src/parser/parseError.ts`) for unrecoverable syntax errors during PDF parsing.
 
 All constructors accept an optional `ErrorOptions` parameter (`{ cause }`) for ES2022 error chaining.

@@ -1,6 +1,6 @@
 # PDF/A Compliance
 
-**modern-pdf-lib v0.15.1** — Archival-grade PDF generation conforming to ISO 19005.
+**modern-pdf-lib v0.40.2** — Archival-grade PDF generation conforming to ISO 19005.
 
 ---
 
@@ -47,6 +47,30 @@ import type {
 | `'3u'` | PDF 1.7 | `'3b'` plus Unicode mapping. |
 
 The `type PdfALevel = '1b' | '2b' | '3b' | '1a' | '2a' | '3a' | '2u' | '3u'` union covers all eight levels.
+
+### PDF/A-4 (ISO 19005-4:2020)
+
+PDF/A-4 — the PDF 2.0-based archival standard — is supported through a
+dedicated API (`PdfA4Level = 'PDF/A-4' | 'PDF/A-4e' | 'PDF/A-4f'`):
+
+```ts
+import { buildPdfA4Xmp, pdfA4Rules } from 'modern-pdf-lib';
+import type { PdfA4Level, PdfA4Options } from 'modern-pdf-lib';
+
+// Generate PDF/A-4 XMP metadata (pdfaid:part = 4, pdfaid:rev = 2020)
+const xmp = buildPdfA4Xmp({
+  level: 'PDF/A-4f',        // 'PDF/A-4' | 'PDF/A-4e' (3D/RichMedia) | 'PDF/A-4f' (any embedded files)
+  title: 'Archived Invoice',
+});
+
+// Human-readable conformance requirements per variant
+for (const rule of pdfA4Rules('PDF/A-4f')) console.log(rule);
+```
+
+Unlike PDF/A-1 through -3 there are no `a`/`b`/`u` conformance levels —
+PDF/A-4 has the base variant plus `4e` (engineering: embedded 3D and
+RichMedia) and `4f` (embedded files of any type — the basis of the
+library's Factur-X / ZUGFeRD / XRechnung e-invoicing support).
 
 ---
 
@@ -246,4 +270,4 @@ const pdfa = validatePdfA(pdfBytes, '2a');
 console.log('PDF/A-2a valid:', pdfa.valid);
 ```
 
-See the [Accessibility](./Accessibility.md) page for full tagged-PDF documentation.
+See the [[Accessibility]] page for full tagged-PDF documentation.

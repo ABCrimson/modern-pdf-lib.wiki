@@ -1,6 +1,6 @@
 # Font Subsetting
 
-**modern-pdf-lib v0.15.1** — added in v0.12.0
+**modern-pdf-lib v0.40.2** — added in v0.12.0
 
 Font subsetting is the process of stripping all glyph outlines that are not
 actually used in a document from the embedded font program. For a large CJK
@@ -193,10 +193,10 @@ The `EmbedFontOptions` interface:
 interface EmbedFontOptions {
   /** Subset the font to used glyphs only. Default: true. */
   subset?: boolean;
-  /** Custom name for the font resource. */
+  /** Custom /BaseFont name instead of the font's PostScript name. */
   customName?: string;
-  /** Enable OpenType GSUB features (e.g. ligatures). Requires shaping WASM. */
-  features?: string[];
+  /** OpenType feature flags, e.g. { kern: true, liga: true }. */
+  features?: Record<string, boolean>;
 }
 ```
 

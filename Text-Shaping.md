@@ -1,6 +1,15 @@
 # Text Shaping
 
-**modern-pdf-lib v0.15.1**
+**modern-pdf-lib v0.40.2**
+
+> **Status:** the shaping engine described here (`src/assets/font/textShaper.ts`
+> plus the `shaping` rustybuzz WASM crate) is an **internal module** in
+> v0.40.2 — fully implemented and unit-tested, but *not* re-exported from
+> the npm package's public entry points, and not yet wired into
+> `page.drawText()`, which uses direct cmap-based glyph mapping. The
+> related BiDi utilities (`resolveBidi`, `reorderVisual`, `splitByScript`)
+> *are* public exports. Import paths below refer to the source module and
+> are aimed at contributors.
 
 Text shaping is the process of converting a Unicode string into a sequence of
 positioned glyphs ready for rendering. For simple scripts a naïve one-codepoint
@@ -120,17 +129,21 @@ interface ShapingResult {
 
 ## API
 
-### Automatic shaping
+### How `drawText()` shapes today
 
-Shaping is invoked automatically when text is drawn to a page via `drawText()`.
-If the rustybuzz WASM module has been initialized, it is used. Otherwise the
-JS fallback is used. No API changes are required to take advantage of WASM
-shaping — simply call `initShapingWasm()` before drawing text.
+In v0.40.2, `page.drawText()` maps codepoints to glyphs directly through
+the font's `cmap` table (the "JS fallback shaper" model above). The
+rustybuzz engine is not invoked from the drawing pipeline yet — for
+complex-script runs that need GSUB/GPOS shaping, shape with the internal
+module (below) and draw the resulting glyphs, or pre-shape text before
+drawing. The public BiDi utilities (`resolveBidi`, `reorderVisual`) handle
+logical→visual reordering for RTL text.
 
-### Explicit initialization
+### Explicit initialization (internal module)
 
 ```ts
-import { initShapingWasm, isShapingWasmReady } from 'modern-pdf-lib';
+// Internal module — not part of the npm package's public export surface.
+import { initShapingWasm, isShapingWasmReady } from './src/assets/font/textShaper.js';
 
 // Load rustybuzz WASM (auto-detects path for Node, Bun, Deno, browser)
 await initShapingWasm();
@@ -141,21 +154,14 @@ console.log(isShapingWasmReady()); // true
 await initShapingWasm(myWasmBytes);
 ```
 
-Via the top-level `initWasm()`:
+### Manual shaping (internal module)
+
+The shaper can be called directly inside the repo (e.g. from tests or
+future pipeline code):
 
 ```ts
-import { initShapingWasm } from 'modern-pdf-lib';
-
-await initShapingWasm();
-```
-
-### Manual shaping
-
-You can call the shaper directly for advanced use cases:
-
-```ts
-import { shapeText, shapeTextSync, shapingResultWidth, glyphIdsFromShapingResult } from 'modern-pdf-lib';
-import { extractMetrics } from 'modern-pdf-lib';
+import { shapeText, shapeTextSync, shapingResultWidth, glyphIdsFromShapingResult } from './src/assets/font/textShaper.js';
+import { extractMetrics } from 'modern-pdf-lib'; // public export
 
 const metrics = extractMetrics(fontBytes);
 
